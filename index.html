@@ -129,6 +129,8 @@
     const nav = document.getElementById('nav');
     let first = true;
     const fadeEls = [...document.querySelectorAll('[data-fade-bg]')];
+    // On desktop the hero text sits beside the molecule, so only the publications fade it there.
+    const pubFadeEls = fadeEls.filter((el) => el.closest('#publications'));
     function onScroll() {
       const vh = window.innerHeight;
       const mobile = window.innerWidth < 900;
@@ -139,9 +141,9 @@
         scale: mobile ? 0.75 : 0.9,
         x: mobile ? 0 : 0.4,
         y: mobile ? 0.34 : 0.14,
-        // Phones: when text (the hero, the publications) crosses the molecule, the background fades back.
-        // At the very top it stays fully visible; the fade only builds once you start scrolling.
-        opacity: (1 - 0.45 * p) * (1 - 0.85 * (mobile ? mol.coverage(fadeEls) * clamp01(window.scrollY / (vh * 0.15)) : 0)),
+        // When text crosses the molecule, the background fades back: on phones the hero and the
+        // publications, on desktop the publications. At the very top it always stays fully visible.
+        opacity: (1 - 0.45 * p) * (1 - 0.85 * mol.coverage(mobile ? fadeEls : pubFadeEls) * clamp01(window.scrollY / (vh * 0.15))),
       }, first);
       mol.setDisperse(0.35 * p);
       first = false;
