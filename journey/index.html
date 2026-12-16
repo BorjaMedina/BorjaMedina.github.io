@@ -226,7 +226,19 @@
       const base = mobile ? { scale: 0.6, x: 0, y: 0.4, opacity: 0.9 } : { scale: 0.78, x: -0.5, y: 0, opacity: 1 };
       // In the mouse chapter the particles become a faint loose cloud, so the mouse stands out.
       const mouseP = critterIndex >= 0 ? enter[critterIndex] : 0;
-      mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * (1 - 0.55 * mouseP) }, first);
+      // How far the current chapter's title has scrolled up past the top of the screen (0..1).
+      let titleUp = 0;
+      if (mobile && idx >= 0) {
+        // Starts once the title reaches the molecule (~18% of a screen scrolled), done ~25% later.
+        titleUp = clamp01((-tops[idx] - vh * 0.18) / (vh * 0.25));
+        if (idx + 1 < phases.length) titleUp *= 1 - enter[idx + 1];
+      }
+      // Phones: while a title scrolls over the background, the whole background (molecule, name, mouse)
+      // fades back together, then returns for the next chapter.
+      const bgFade = mobile ? 1 - 0.85 * titleUp : 1;
+      mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * bgFade }, first);
+      // In the mouse chapter only the loose cloud is dimmed, so the mouse stands out.
+      mol.setMoleculeDim(1 - 0.55 * mouseP);
       mol.setLoose(mouseP);
       mol.setDisperse(0.6 * endP);
       first = false;

@@ -237,6 +237,7 @@ export class ParticleMolecule {
     this.stage = 0;
     this.target = 0;
     this.disperse = { cur: 0, target: 0 };
+    this.molDim = { cur: 1, target: 1 }; // dims only the molecule, not the drawings
     this.layout = { cur: { scale: 1, x: 0, y: 0, opacity: 0 }, target: { scale: 1, x: 0, y: 0, opacity: 1 } };
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     // Cursor repulsion: smoothed position (NDC), strength, and when the cursor last moved.
@@ -293,6 +294,12 @@ export class ParticleMolecule {
     this.uniforms.uLoose.value = v;
   }
 
+  /** 0..1 multiplier on the molecule only (layout opacity fades the whole scene, drawings included). */
+  setMoleculeDim(v) {
+    if (this.dead) return;
+    this.molDim.target = v;
+  }
+
   setDisperse(d) {
     if (this.dead) return;
     this.disperse.target = d;
@@ -330,7 +337,9 @@ export class ParticleMolecule {
     const s = base * L.cur.scale;
     this.group.scale.setScalar(s);
     this.group.position.set((L.cur.x * this.visW) / 2, (L.cur.y * this.visH) / 2, 0);
-    this.uniforms.uOpacity.value = L.cur.opacity;
+    this.molDim.cur += (this.molDim.target - this.molDim.cur) * kk;
+    this.sceneOpacity = L.cur.opacity; // shared by every drawing, so everything fades as one background
+    this.uniforms.uOpacity.value = L.cur.opacity * this.molDim.cur;
     this.uniforms.uWorld.value = 0.013 * s;
 
     // Cursor: follow smoothly; fade the push out when the cursor rests or leaves.
@@ -413,7 +422,8 @@ const drawingVertex = /* glsl */ `
     vec4 world = modelMatrix * vec4(p, 1.0);
     vec2 dm = world.xy - uMouse;
     float dist = length(dm);
-    float push = uMouseStr * pow(clamp(1.0 - dist / uMouseR, 0.0, 1.0), 2.0);
+    // Like the molecules: a formed drawing holds its shape; only particles still in flight react.
+    float push = (1.0 - e) * uMouseStr * pow(clamp(1.0 - dist / uMouseR, 0.0, 1.0), 2.0);
     world.xy += (dm / max(dist, 1e-4)) * push * uMouseR * (0.5 + 0.5 * d);
 
     vec4 mv = viewMatrix * world;
@@ -448,6 +458,7 @@ class ParticleDrawing {
     this.host = host;
     this.manual = manual;
     this.pointSize = pointSize;
+    this.baseOpacity = opacity;
     this.form = { cur: 0, target: 0 };
     this.layout = { x: 0, y: 0, width: 0.4 };
     this.aspect = aspect;
@@ -526,6 +537,7 @@ class ParticleDrawing {
     this.uniforms.uForm.value = this.form.cur;
     this.points.visible = this.form.cur > 0.002;
     this.uniforms.uWorld.value = this.pointSize;
+    this.uniforms.uOpacity.value = this.baseOpacity * (h.sceneOpacity ?? 1);
     if (this.manual) return;
 
     // Keep the whole drawing inside the visible window: below the nav bar, away from every edge,
