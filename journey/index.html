@@ -14,7 +14,6 @@
   <div class="backdrop" aria-hidden="true">
     <div class="tint"></div>
     <canvas id="mol"></canvas>
-    <div class="fig-float" id="figFloat"><span class="t"></span><code class="smiles"></code></div>
   </div>
 
   <nav class="nav" id="nav">
@@ -52,7 +51,6 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2026 — now</div>
         <h2 class="h1" data-split>Chemistry in a robotics lab</h2>
-        <div class="mol sr-only">fig. 01 — vanillin · COc1cc(C=O)ccc1O</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -72,7 +70,6 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2024 — 2026</div>
         <h2 class="h1" data-split>AI that designs molecules</h2>
-        <div class="mol sr-only">fig. 02 — aspirin · CC(=O)Oc1ccccc1C(=O)O</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -105,7 +102,6 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2023 — 2024</div>
         <h2 class="h1" data-split>From structures to sequences</h2>
-        <div class="mol sr-only">fig. 03 — DNA double helix</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -128,7 +124,6 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2022 — 2023 · Madrid</div>
         <h2 class="h1" data-split>Inside a virus</h2>
-        <div class="mol sr-only">fig. 04 — human adenovirus: icosahedral capsid and fibres</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -201,14 +196,6 @@
     const nav = document.getElementById('nav');
     const root = document.documentElement;
     let current = -2;
-    // Captions for the floating figure label, read from each chapter's caption ("title · SMILES").
-    const figFloat = document.getElementById('figFloat');
-    const captions = phases.map((p) => {
-      const el = p.querySelector('.mol');
-      if (!el) return null;
-      const [title, smiles = ''] = el.textContent.split(' · ');
-      return { title: title.trim(), smiles: smiles.trim() };
-    });
     // Text that fades the background on phones while it crosses the molecule:
     // the opening title and text, and every chapter title block.
     const fadeEls = [...document.querySelectorAll('[data-fade-bg], .phase-head > *')];
@@ -224,8 +211,7 @@
       const enter = tops.map((t) => clamp01((vh - t) / vh));
 
       // Shape: the next molecule forms as each later phase scrolls in.
-      const stage = 1 + enter.slice(1).reduce((s, v) => s + v, 0);
-      mol.setStage(stage);
+      mol.setStage(1 + enter.slice(1).reduce((s, v) => s + v, 0));
 
       // Which phase are we in?
       let idx = -1;
@@ -257,25 +243,6 @@
       }
       critter.show(idx === critterIndex && endP < 0.5);
 
-      // Floating caption at the molecule's top-right corner. It fades while particles are in flight
-      // between molecules, and with the rest of the background.
-      {
-        const W = window.innerWidth, H = window.innerHeight;
-        const cx = (0.5 + base.x / 2) * W, cy = (0.5 - base.y / 2) * H;
-        const r = 0.36 * Math.min(W, H) * base.scale;
-        figFloat.style.left = `${Math.min(W - 16, cx + r * (mobile ? 0.95 : 1))}px`;
-        figFloat.style.top = `${Math.max(76, cy - r * (mobile ? 1.12 : 1) - (mobile ? 10 : 14))}px`;
-        const frac = stage - Math.floor(stage);
-        const flight = Math.sin(Math.PI * clamp01((frac - 0.08) / 0.84));
-        const capIdx = Math.max(0, Math.round(stage - 1)); // which phase's molecule is on screen
-        const cap = captions[capIdx];
-        if (cap && figFloat.dataset.idx !== String(capIdx)) {
-          figFloat.dataset.idx = String(capIdx);
-          figFloat.querySelector('.t').textContent = cap.title;
-          figFloat.querySelector('.smiles').textContent = cap.smiles;
-        }
-        figFloat.style.opacity = cap ? String((1 - flight) * bgFade * (1 - endP)) : '0';
-      }
 
       if (idx !== current) {
         current = idx;

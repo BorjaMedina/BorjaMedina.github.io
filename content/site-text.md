@@ -9,7 +9,7 @@ Edit anything you like, then ask Claude to put your version on the site.
 - You can add, remove or reorder whole sections, paragraphs, tags or papers.
 - Leave notes for Claude in square brackets, e.g. `[NOTE: move this paragraph to the home page]` or `[NOTE: add a diagram here]`.
 - Lines marked *(design)* are short labels that are part of the layout; you can still change them.
-- Figure captions belong to the molecule animations. Changing a molecule also means changing its 3D model, so add a note if you want a different one.
+- Each journey chapter has a molecule animation (vanillin, aspirin, DNA, adenovirus, mouse). Add a note if you want a different one; it means building a new 3D model.
 
 This file is not published on the website (it is excluded in `_config.yml`).
 
@@ -30,7 +30,6 @@ This file is not published on the website (it is excluded in `_config.yml`).
 - Title: Borja Medina de las Heras
 - Intro: PhD student at KTH Robotics, Perception and Learning. I work where molecules meet machine learning.
 - Button: Follow the molecules →
-- Figure caption: fig. 01 — vanillin · `COc1cc(C=O)ccc1O`
 
 ### About me
 
@@ -98,7 +97,6 @@ Papers, newest first:
 
 - Years: 2026 — now
 - Title: Chemistry in a robotics lab
-- Figure caption: fig. 01 — vanillin · `COc1cc(C=O)ccc1O`
 - Card heading: KTH Royal Institute of Technology · Stockholm
 - Card text:
 
@@ -112,7 +110,6 @@ Papers, newest first:
 
 - Years: 2024 — 2026
 - Title: AI that designs molecules
-- Figure caption: fig. 02 — aspirin · `CC(=O)Oc1ccccc1C(=O)O`
 - Floating particle name above the molecule: AstraZeneca
 - Card heading: AstraZeneca · Molecular AI · Gothenburg
 - Card text:
@@ -130,7 +127,6 @@ Papers, newest first:
 
 - Years: 2023 — 2024
 - Title: From structures to sequences
-- Figure caption: fig. 03 — DNA double helix
 - Card heading: Lund University · Master in Bioinformatics
 - Card text:
 
@@ -144,7 +140,6 @@ Papers, newest first:
 
 - Years: 2022 — 2023 · Madrid
 - Title: Inside a virus
-- Figure caption: fig. 04 — human adenovirus: icosahedral capsid and fibres
 - Card heading: Centro Nacional de Biotecnología (CNB) · Bachelor thesis
 - Card text:
 
@@ -156,7 +151,7 @@ Papers, newest first:
 
 - Years: 2022 — 2023 · Madrid
 - Title: Where it started: the wet lab
-- Animation: a particle mouse chasing a bright point (no caption)
+- Animation: a particle mouse chasing a bright point
 - Card heading: Centro de Biología Molecular Severo Ochoa (CBMSO) · Internship
 - Card text:
 
