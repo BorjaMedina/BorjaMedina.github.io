@@ -193,7 +193,8 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
 .phase-body { padding: 0 0 30vh; }
 /* Desktop: the molecule owns the left half, all text lives in the right half. */
 @media (min-width: 901px) {
-  .j-intro, .phase-head, .phase-body { padding-left: calc(50% + 24px); }
+  /* half of the content width (the .wrap is at most --max wide), not half of the window */
+  .j-intro, .phase-head, .phase-body { padding-left: calc(min(50%, var(--max) / 2) + 24px); }
 }
 .phase-body .panel {
   max-width: 520px; padding: 36px 34px;
@@ -250,3 +251,15 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
   [data-reveal], [data-split] .w > span { transition: none; opacity: 1; transform: none; filter: none; }
   .scroll-cue::after { animation: none; }
 }
+
+/* ---- landing: compact facts under the about statement ---- */
+.statement { padding: 22vh 0 12vh; }
+.facts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 64px 0 0; max-width: 960px;
+  padding: 26px 30px; border-radius: 20px;
+  background: rgba(255, 252, 252, 0.8); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--line), 0 24px 50px -30px rgba(90, 40, 60, 0.25);
+}
+.facts dt { font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.facts dd { margin: 0; color: var(--fg); font-size: 1.08rem; font-weight: 400; }
+@media (max-width: 700px) { .facts { grid-template-columns: 1fr; gap: 18px; } }

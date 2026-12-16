@@ -4,7 +4,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { SHAPES, ELEMENTS, hexToRgb, mixHex } from './shapes.js';
 
 const BOND_TINT = '#d8bfc8';
-const CLOUD_TINT = '#dcc3cb';
+const CLOUD_TINT = '#d4b3bf';
+const HALO_FRACTION = 0.14;
+const haloStart = (M) => Math.round(M * (1 - HALO_FRACTION));
 
 // Small deterministic RNG so every visit samples the same molecules.
 function rng(seed) {
@@ -51,17 +53,30 @@ function sampleShape(name, M, seed) {
     const a = shape.atoms[i], b = shape.atoms[k];
     const len = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     const ca = a.color || ELEMENTS[a.e].color, cb = b.color || ELEMENTS[b.e].color;
-    items.push({ kind: 'bond', a, b, w: len * 0.07, c: hexToRgb(mixHex(mixHex(ca, cb, 0.5), BOND_TINT, 0.55)) });
+    items.push({ kind: 'bond', a, b, w: len * 0.09, c: hexToRgb(mixHex(mixHex(ca, cb, 0.5), BOND_TINT, 0.35)) });
   }
   const total = items.reduce((s, it) => s + it.w, 0);
 
-  // Shuffle which particle goes where so transitions criss-cross instead of sliding.
-  const order = Array.from({ length: M }, (_, i) => i);
-  for (let i = M - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+  // Most particles build the molecule; the last HALO_FRACTION of indices float around it as a loose halo.
+  // The halo uses the same indices in every shape, so the shader can treat it differently (e.g. cursor push).
+  const nMain = haloStart(M);
+  const haloColours = items.filter((it) => it.kind === 'atom').map((it) => it.c);
+  for (let n = nMain; n < M; n++) {
+    const d = randomDir(r);
+    const rad = 0.55 + 1.15 * Math.pow(r(), 0.7);
+    pos.set([d[0] * rad, d[1] * rad * 0.9, d[2] * rad], n * 3);
+    const c = haloColours[(r() * haloColours.length) | 0];
+    col.set(hexToRgb(mixHex('#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''), BOND_TINT, 0.3)).map((v) => v / 255), n * 3);
+  }
+
+  // Shuffle which molecule particle goes where so transitions criss-cross instead of sliding.
+  const order = Array.from({ length: nMain }, (_, i) => i);
+  for (let i = nMain - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
 
   let item = 0, acc = items[0].w;
-  for (let n = 0; n < M; n++) {
-    const u = ((n + 0.5) / M) * total;
+  for (let n = 0; n < nMain; n++) {
+    const k = order[n] * 3;
+    const u = ((n + 0.5) / nMain) * total;
     while (u > acc && item < items.length - 1) acc += items[++item].w;
     const it = items[item];
     let p;
@@ -79,7 +94,6 @@ function sampleShape(name, M, seed) {
         it.a.z + (it.b.z - it.a.z) * f + d[2] * j,
       ];
     }
-    const k = order[n] * 3;
     pos.set(p, k);
     col.set(it.c.map((v) => v / 255), k);
   }
@@ -91,11 +105,16 @@ const vertexShader = /* glsl */ `
   attribute vec3 aCA;
   attribute vec3 aCB;
   attribute vec4 aSeed;
+  attribute float aHalo;    // 1 for loose halo particles, 0 for particles that build the molecule
   uniform float uMix;
   uniform float uTime;
   uniform float uDisperse;
   uniform float uPointScale;
   uniform float uWorld;
+  uniform vec2 uMouse;      // cursor position on the z = 0 plane, world units
+  uniform float uMouseStr;  // 0..1, fades in while the cursor moves
+  uniform float uMouseR;    // radius of influence, world units
+  uniform float uLoose;     // 0..1, treat every particle as loose
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -121,10 +140,21 @@ const vertexShader = /* glsl */ `
     p += dir * uDisperse * (0.4 + 1.6 * d);
 
     vColor = mix(aCA, aCB, e);
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+
+    // Particles near the cursor are pushed away from it, strongest at the centre.
+    vec4 world = modelMatrix * vec4(p, 1.0);
+    vec2 dm = world.xy - uMouse;
+    float dist = length(dm);
+    // Only loose particles react: the halo, particles in flight between molecules, and drifting ones.
+    float loose = max(max(aHalo, uLoose), max(burst, uDisperse));
+    float push = loose * uMouseStr * pow(clamp(1.0 - dist / uMouseR, 0.0, 1.0), 2.0);
+    world.xy += (dm / max(dist, 1e-4)) * push * uMouseR * (0.55 + 0.5 * d);
+    world.z += push * 0.15 * (d - 0.5);
+
+    vec4 mv = viewMatrix * world;
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uWorld * (0.6 + 0.8 * aSeed.y) * uPointScale / -mv.z;
-    vAlpha = (1.0 - 0.4 * burst) * (1.0 - 0.55 * uDisperse);
+    gl_PointSize = uWorld * (0.7 + 0.8 * aSeed.y) * uPointScale / -mv.z;
+    vAlpha = (1.0 - 0.25 * burst) * (1.0 - 0.4 * uDisperse);
   }
 `;
 
@@ -135,7 +165,7 @@ const fragmentShader = /* glsl */ `
   void main() {
     float r = length(gl_PointCoord - 0.5);
     if (r > 0.5) discard;
-    float a = smoothstep(0.5, 0.15, r) * vAlpha * uOpacity;
+    float a = smoothstep(0.5, 0.32, r) * vAlpha * uOpacity;
     gl_FragColor = vec4(vColor, a);
   }
 `;
@@ -176,6 +206,9 @@ export class ParticleMolecule {
     const r = rng(42);
     for (let i = 0; i < seeds.length; i++) seeds[i] = r();
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+    const halo = new Float32Array(M);
+    halo.fill(1, haloStart(M));
+    geo.setAttribute('aHalo', new THREE.BufferAttribute(halo, 1));
     this.geo = geo;
     this.loadedPair = 0;
 
@@ -186,6 +219,10 @@ export class ParticleMolecule {
       uPointScale: { value: 1 },
       uWorld: { value: 0.012 },
       uOpacity: { value: 0 },
+      uMouse: { value: new THREE.Vector2(99, 99) },
+      uMouseStr: { value: 0 },
+      uMouseR: { value: 0.4 },
+      uLoose: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({
       vertexShader, fragmentShader, uniforms: this.uniforms,
@@ -202,12 +239,30 @@ export class ParticleMolecule {
     this.disperse = { cur: 0, target: 0 };
     this.layout = { cur: { scale: 1, x: 0, y: 0, opacity: 0 }, target: { scale: 1, x: 0, y: 0, opacity: 1 } };
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    // Cursor repulsion: smoothed position (NDC), strength, and when the cursor last moved.
+    this.mouse = { x: 9, y: 9, tx: 9, ty: 9, str: 0, active: false, last: 0 };
     this.spin = 0.6;
 
-    window.addEventListener('pointermove', (e) => {
+    const onMove = (e) => {
       this.pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
       this.pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
-    }, { passive: true });
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      if (!this.mouse.active) { this.mouse.x = nx; this.mouse.y = ny; } // no sweep in from far away
+      this.mouse.tx = nx;
+      this.mouse.ty = ny;
+      this.mouse.active = true;
+      this.mouse.last = performance.now();
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onMove, { passive: true });
+    const off = () => (this.mouse.active = false);
+    const offTouch = (e) => { if (e.pointerType !== 'mouse') off(); };
+    window.addEventListener('pointerup', offTouch, { passive: true });
+    window.addEventListener('pointercancel', offTouch, { passive: true });
+    document.documentElement.addEventListener('pointerleave', off);
+    window.addEventListener('blur', off);
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.resize();
 
@@ -230,6 +285,12 @@ export class ParticleMolecule {
     if (this.dead) return;
     Object.assign(this.layout.target, l);
     if (snap) for (const k of ['scale', 'x', 'y']) this.layout.cur[k] = this.layout.target[k];
+  }
+
+  /** 0..1: let every particle (not just the halo) be pushed by the cursor. */
+  setLoose(v) {
+    if (this.dead) return;
+    this.uniforms.uLoose.value = v;
   }
 
   setDisperse(d) {
@@ -270,7 +331,17 @@ export class ParticleMolecule {
     this.group.scale.setScalar(s);
     this.group.position.set((L.cur.x * this.visW) / 2, (L.cur.y * this.visH) / 2, 0);
     this.uniforms.uOpacity.value = L.cur.opacity;
-    this.uniforms.uWorld.value = 0.011 * s;
+    this.uniforms.uWorld.value = 0.013 * s;
+
+    // Cursor: follow smoothly; fade the push out when the cursor rests or leaves.
+    const M_ = this.mouse;
+    if (M_.active && performance.now() - M_.last > 2500) M_.active = false;
+    M_.x += (M_.tx - M_.x) * k(0.18);
+    M_.y += (M_.ty - M_.y) * k(0.18);
+    M_.str += ((M_.active && !this.reduced ? 1 : 0) - M_.str) * k(0.06);
+    this.uniforms.uMouse.value.set((M_.x * this.visW) / 2, (M_.y * this.visH) / 2);
+    this.uniforms.uMouseStr.value = M_.str;
+    this.uniforms.uMouseR.value = 0.13 * this.visH;
 
     this.disperse.cur += (this.disperse.target - this.disperse.cur) * k(0.05);
     this.uniforms.uDisperse.value = this.disperse.cur;
@@ -282,7 +353,28 @@ export class ParticleMolecule {
     this.points.rotation.set(-0.15 + this.pointer.y * 0.25, this.spin + this.pointer.x * 0.4, 0);
 
     this.uniforms.uTime.value += dt;
+    for (const w of this.extras || []) w.update(dt, k);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * Add a flat particle drawing (a word now; an image or SVG logo later) to the same scene.
+   * It assembles from loose particles when shown and scatters when hidden.
+   * @param {(ctx: CanvasRenderingContext2D, w: number, h: number) => void} draw  paints the shape in black
+   */
+  addDrawing(draw, opts = {}) {
+    if (this.dead) return { show() {}, setLayout() {} };
+    const d = new ParticleDrawing(this, draw, opts);
+    (this.extras ||= []).push(d);
+    return d;
+  }
+
+  /** A particle mouse, seen from above, that follows a bright point around. */
+  addCritter(opts = {}) {
+    if (this.dead) return { show() {} };
+    const c = new ParticleCritter(this, opts);
+    (this.extras ||= []).push(c);
+    return c;
   }
 
   loadPair(a) {
@@ -294,4 +386,326 @@ export class ParticleMolecule {
     for (const n of ['position', 'aCA', 'aB', 'aCB']) g.attributes[n].needsUpdate = true;
     this.loadedPair = a;
   }
+}
+
+// ---- Flat particle drawings (e.g. a wordmark) ---------------------------------
+
+const drawingVertex = /* glsl */ `
+  attribute vec3 aScatter;
+  attribute vec3 aColor;
+  attribute vec4 aSeed;
+  uniform float uForm;
+  uniform float uTime;
+  uniform float uPointScale;
+  uniform float uWorld;
+  uniform vec2 uMouse;
+  uniform float uMouseStr;
+  uniform float uMouseR;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = aSeed.x;
+    float t = clamp((uForm - d * 0.35) / 0.65, 0.0, 1.0);
+    float e = t * t * (3.0 - 2.0 * t);
+    vec3 p = mix(aScatter, position, e);
+    p += (1.0 - e * 0.85) * 0.012 * vec3(sin(uTime * 0.9 + d * 30.0), cos(uTime * 0.7 + d * 21.0), sin(uTime * 0.5 + d * 13.0));
+
+    vec4 world = modelMatrix * vec4(p, 1.0);
+    vec2 dm = world.xy - uMouse;
+    float dist = length(dm);
+    float push = uMouseStr * pow(clamp(1.0 - dist / uMouseR, 0.0, 1.0), 2.0);
+    world.xy += (dm / max(dist, 1e-4)) * push * uMouseR * (0.5 + 0.5 * d);
+
+    vec4 mv = viewMatrix * world;
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uWorld * (0.7 + 0.7 * aSeed.y) * uPointScale / -mv.z;
+    vColor = aColor;
+    vAlpha = mix(0.0, 1.0, e);
+  }
+`;
+
+const drawingFragment = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float r = length(gl_PointCoord - 0.5);
+    if (r > 0.5) discard;
+    gl_FragColor = vec4(vColor, smoothstep(0.5, 0.32, r) * vAlpha * uOpacity);
+  }
+`;
+
+class ParticleDrawing {
+  /**
+   * opts.points: optional (count, rng) => { pos, col } to supply 3D points instead of sampling a 2D drawing.
+   * opts.manual: the caller positions this.points itself (e.g. inside a moving group).
+   * opts.pointSize: particle size in world units.
+   */
+  constructor(host, draw, {
+    count = window.innerWidth < 700 ? 1600 : 3200, colors = ['#830051', '#f0ab00'], aspect = 5, opacity = 0.7,
+    points = null, manual = false, parent = null, pointSize = 0.009, scatter = 1,
+  } = {}) {
+    this.host = host;
+    this.manual = manual;
+    this.pointSize = pointSize;
+    this.form = { cur: 0, target: 0 };
+    this.layout = { x: 0, y: 0, width: 0.4 };
+    this.aspect = aspect;
+    this.time = 0;
+    const r = rng(7 + count);
+
+    let pos, col, placed;
+    if (points) {
+      ({ pos, col } = points(count, r));
+      placed = pos.length / 3;
+    } else {
+      // Paint the shape offscreen, then place particles on its painted pixels.
+      const W = 1000, H = Math.round(W / aspect);
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#000';
+      ctx.strokeStyle = '#000';
+      draw(ctx, W, H);
+      const px = ctx.getImageData(0, 0, W, H).data;
+      pos = new Float32Array(count * 3);
+      col = new Float32Array(count * 3);
+      const ca = hexToRgb(colors[0]), cb = hexToRgb(colors[colors.length - 1]);
+      placed = 0;
+      let tries = 0;
+      while (placed < count && tries < count * 400) {
+        tries++;
+        const x = (r() * W) | 0, y = (r() * H) | 0;
+        if (px[(y * W + x) * 4 + 3] < 128) continue;
+        pos.set([x / W - 0.5, (0.5 - y / H) / aspect, (r() - 0.5) * 0.01], placed * 3);
+        const f = x / W;
+        col.set([0, 1, 2].map((i) => (ca[i] + (cb[i] - ca[i]) * f) / 255), placed * 3);
+        placed++;
+      }
+    }
+    const scat = new Float32Array(placed * 3);
+    for (let i = 0; i < placed; i++) {
+      scat.set([
+        pos[i * 3] * (1 + 0.8 * scatter) + (r() - 0.5) * 0.6 * scatter,
+        pos[i * 3 + 1] * (1 + 2 * scatter) + (r() - 0.5) * 0.5 * scatter,
+        (r() - 0.5) * 0.6 * scatter,
+      ], i * 3);
+    }
+    const seeds = new Float32Array(placed * 4);
+    for (let i = 0; i < seeds.length; i++) seeds[i] = r();
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, placed * 3), 3));
+    geo.setAttribute('aScatter', new THREE.BufferAttribute(scat, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(col.subarray(0, placed * 3), 3));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+
+    const hu = host.uniforms;
+    this.uniforms = {
+      uForm: { value: 0 }, uOpacity: { value: opacity }, uWorld: { value: pointSize },
+      uTime: hu.uTime, uPointScale: hu.uPointScale, uMouse: hu.uMouse, uMouseStr: hu.uMouseStr, uMouseR: hu.uMouseR,
+    };
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: drawingVertex, fragmentShader: drawingFragment, uniforms: this.uniforms,
+      transparent: true, depthWrite: false,
+    });
+    this.points = new THREE.Points(geo, mat);
+    this.points.frustumCulled = false;
+    (parent || host.scene).add(this.points);
+  }
+
+  show(on) { this.form.target = on ? 1 : 0; }
+
+  /** x, y: fraction of the half-viewport; width: fraction of the viewport width; maxPx: optional cap on width in CSS pixels */
+  setLayout(l) { Object.assign(this.layout, l); }
+
+  update(dt, k) {
+    const h = this.host;
+    this.time += dt;
+    this.form.cur += (this.form.target - this.form.cur) * k(h.reduced ? 1 : 0.025);
+    this.uniforms.uForm.value = this.form.cur;
+    this.points.visible = this.form.cur > 0.002;
+    this.uniforms.uWorld.value = this.pointSize;
+    if (this.manual) return;
+
+    // Keep the whole drawing inside the visible window: below the nav bar, away from every edge,
+    // with room for its bob. Sizes are worked out in screen pixels, then converted to world units.
+    const pxH = this.host.canvas.clientHeight || 1;
+    const px = h.visH / pxH;                        // world units per CSS pixel
+    const navPx = 64, edgePx = 24;
+    const bobAmp = h.reduced ? 0 : 0.015;
+    const safe = {
+      left: -h.visW / 2 + edgePx * px, right: h.visW / 2 - edgePx * px,
+      top: h.visH / 2 - (navPx + edgePx) * px, bottom: -h.visH / 2 + edgePx * px,
+    };
+    // The box is width w and height w / aspect; shrink it if it can't fit.
+    let w = Math.min(this.layout.width * h.visW, (this.layout.maxPx || Infinity) * px);
+    w = Math.min(w, safe.right - safe.left, (safe.top - safe.bottom - 2 * bobAmp) * this.aspect);
+    const hh = w / this.aspect;
+    const clampTo = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+    const cx = clampTo((this.layout.x * h.visW) / 2, safe.left + w / 2, safe.right - w / 2);
+    const cy = clampTo((this.layout.y * h.visH) / 2, safe.bottom + hh / 2 + bobAmp, safe.top - hh / 2 - bobAmp);
+    this.points.scale.setScalar(w);
+    // Gentle float: slow, small bob and sway.
+    const bob = h.reduced ? 0 : Math.sin(this.time * 0.4) * bobAmp;
+    this.points.position.set(cx, cy + bob, 0);
+    this.points.rotation.set(h.reduced ? 0 : Math.sin(this.time * 0.3) * 0.03, h.reduced ? 0 : Math.sin(this.time * 0.23) * 0.06, 0);
+  }
+}
+
+// ---- A particle mouse, seen from above, chasing a bright point ----------------
+
+/** Top view of a mouse facing right (+x), painted for sampling. Canvas is 1000 x 500. */
+function drawMouseTop(ctx) {
+  const e = (x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+  e(450, 250, 200, 108); // body
+  e(668, 250, 96, 80);   // head
+  e(758, 250, 52, 38);   // snout
+  e(636, 166, 46, 42);   // ears
+  e(636, 334, 46, 42);
+  // tail: a thin curve trailing behind
+  ctx.lineWidth = 15;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(262, 250);
+  ctx.bezierCurveTo(160, 252, 120, 160, 24, 196);
+  ctx.stroke();
+  // eyes: small holes
+  ctx.globalCompositeOperation = 'destination-out';
+  e(712, 220, 10, 10);
+  e(712, 280, 10, 10);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/** A small, dense, bright point: a tight ball of particles, white at the core. */
+function brightPoint(colors) {
+  return (count, r) => {
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const ca = hexToRgb(colors[0]).map((v) => v / 255), cb = hexToRgb(colors[1]).map((v) => v / 255);
+    for (let i = 0; i < count; i++) {
+      const d = randomDir(r);
+      const rad = Math.pow(r(), 1.6); // denser towards the centre
+      pos.set([d[0] * rad, d[1] * rad, d[2] * rad], i * 3);
+      col.set([0, 1, 2].map((k) => cb[k] + (ca[k] - cb[k]) * rad), i * 3);
+    }
+    return { pos, col };
+  };
+}
+
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+class ParticleCritter {
+  constructor(host, { mouseColors = ['#5e4a56', '#9c8792'], pointColors = ['#e8577e', '#fff4f7'] } = {}) {
+    this.host = host;
+    this.time = 0;
+    this.started = false;
+    this.mouseGroup = new THREE.Group();
+    this.pointGroup = new THREE.Group();
+    host.scene.add(this.mouseGroup, this.pointGroup);
+    const small = window.innerWidth < 700;
+    this.mouse = new ParticleDrawing(host, drawMouseTop, {
+      count: small ? 1000 : 1700, colors: mouseColors, aspect: 2, opacity: 0.95,
+      manual: true, parent: this.mouseGroup, pointSize: 0.0075, scatter: 0.5,
+    });
+    this.point = new ParticleDrawing(host, null, {
+      count: small ? 140 : 220, opacity: 1, points: brightPoint(pointColors),
+      manual: true, parent: this.pointGroup, pointSize: 0.008, scatter: 3,
+    });
+  }
+
+  show(on) { this.mouse.show(on); this.point.show(on); }
+
+  /**
+   * One step of the chase, in units of the molecule radius R, relative to the scene centre.
+   * Both the point and the mouse move only forward and steer by smoothly changing their turn rate.
+   * The point wanders, keeps inside its area and flees when the mouse gets close; the mouse chases it.
+   */
+  step(dt, k) {
+    const P = this.pt, M = this.ms;
+    const tm = this.time;
+
+    // --- the point ---
+    let want = 0.55 * Math.sin(tm * 0.37 + 0.4) + 0.35 * Math.sin(tm * 0.83 + 2.2); // gentle wander
+    const e = Math.hypot(P.x / 0.8, P.y / 0.7); // 1 = edge of its area
+    if (e > 0.55) want += wrapAngle(Math.atan2(-P.y, -P.x) - P.h) * 2.4 * Math.min(1, (e - 0.55) / 0.35);
+    const dx = P.x - M.x, dy = P.y - M.y, d = Math.hypot(dx, dy);
+    const flee = Math.max(0, 1 - d / 0.32);
+    if (flee > 0) want += wrapAngle(Math.atan2(dy, dx) - P.h) * 1.4 * flee;
+    want = Math.max(-1.5, Math.min(1.5, want));
+    P.turn += (want - P.turn) * k(0.06);
+    P.h += P.turn * dt;
+    const pWant = 0.36 * (1 + 0.7 * flee) * (0.85 + 0.15 * Math.sin(tm * 0.6));
+    P.speed += (pWant - P.speed) * k(0.05);
+    P.x += Math.cos(P.h) * P.speed * dt;
+    P.y += Math.sin(P.h) * P.speed * dt;
+
+    // --- the mouse ---
+    const follow = 0.34; // the gap it likes to keep
+    const tx = P.x - M.x, ty = P.y - M.y, dist = Math.hypot(tx, ty);
+    const wander = 0.22 * Math.sin(tm * 1.3) + 0.14 * Math.sin(tm * 0.47 + 1.7);
+    const err = wrapAngle(Math.atan2(ty, tx) + wander - M.h);
+    const mWantTurn = Math.max(-2.6, Math.min(2.6, err * 2.4));
+    M.turn += (mWantTurn - M.turn) * k(0.1);
+    M.h += M.turn * dt;
+    // Match the point's pace, catch up when behind, ease right off when close, slow in sharp turns.
+    const gap = Math.max(0.1, Math.min(2, (dist / follow) ** 1.5));
+    const mWant = Math.max(0.03, P.speed * gap * (0.45 + 0.55 * Math.max(0, Math.cos(err))));
+    M.speed += (mWant - M.speed) * k(0.06);
+    M.x += Math.cos(M.h) * M.speed * dt;
+    M.y += Math.sin(M.h) * M.speed * dt;
+  }
+
+  update(dt, k) {
+    const h = this.host;
+    this.mouse.update(dt, k);
+    this.point.update(dt, k);
+    if (!this.mouse.points.visible) { this.started = false; return; }
+    const R = h.group.scale.x; // molecule radius in world units: the scale of the scene
+    const c = h.group.position;
+
+    if (!this.started) {
+      // Start the point heading across its area, with the mouse a little behind it, facing it.
+      const a = Math.random() * Math.PI * 2;
+      this.pt = { x: Math.cos(a) * 0.3, y: Math.sin(a) * 0.25, h: a + Math.PI * 0.6, turn: 0, speed: 0.36 };
+      this.ms = {
+        x: this.pt.x - Math.cos(this.pt.h) * 0.45, y: this.pt.y - Math.sin(this.pt.h) * 0.45,
+        h: this.pt.h, turn: 0, speed: 0.36,
+      };
+      this.started = true;
+    }
+    this.time += dt;
+    if (!h.reduced) {
+      // Fixed small sub-steps keep the motion identical at any frame rate.
+      let left = dt;
+      while (left > 1e-6) { const s = Math.min(left, 1 / 120); this.step(s, (rate) => 1 - Math.pow(1 - rate, s * 60)); left -= s; }
+    }
+
+    const P = this.pt, M = this.ms;
+    const mw = R * 0.42;
+    // Lean slightly into turns, plus a faint gait wobble that grows with speed.
+    const gait = h.reduced ? 0 : Math.sin(this.time * 10) * 0.035 * Math.min(1, M.speed / 0.6);
+    const lean = -M.turn * 0.06;
+    this.mouseGroup.position.set(c.x + M.x * R, c.y + M.y * R, 0.25);
+    this.mouseGroup.scale.setScalar(mw);
+    this.mouseGroup.rotation.set(0, 0, M.h + lean + gait);
+
+    // The point glows softly.
+    const pr = R * 0.045 * (1 + (h.reduced ? 0 : 0.12 * Math.sin(this.time * 2.4)));
+    this.pointGroup.position.set(c.x + P.x * R, c.y + P.y * R, 0.25);
+    this.pointGroup.scale.setScalar(pr);
+  }
+}
+
+/** Draw a word, for use with addDrawing. */
+export function textDrawing(text, weight = 500) {
+  return (ctx, W, H) => {
+    let size = H * 0.8;
+    ctx.font = `${weight} ${size}px "Inter Tight", system-ui, sans-serif`;
+    const m = ctx.measureText(text).width;
+    if (m > W * 0.96) { size *= (W * 0.96) / m; ctx.font = `${weight} ${size}px "Inter Tight", system-ui, sans-serif`; }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, W / 2, H / 2);
+  };
 }

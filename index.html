@@ -47,49 +47,18 @@
     <section class="wrap statement" id="about">
       <div class="label" data-reveal>About me</div>
       <p class="scrub" id="scrub" style="margin-top:28px">
-        I'm a biochemist who learned to code. I started with proteins in the wet lab, moved into bioinformatics, then built
-        AI models that design molecules. Now I bring chemistry to a robotics lab.
+        I'm a biochemist who learned to code, and now I bring chemistry to a robotics lab.
       </p>
-    </section>
-
-    <section class="wrap section" id="work">
-      <div class="section-head">
-        <h2 class="h1" data-split>What I work on</h2>
-        <p class="lead muted" data-reveal style="max-width:26rem;margin:0">
-          From Spain, now based in Stockholm. Outside the lab I play violin in orchestras and volunteer whenever I can.
-        </p>
-      </div>
-      <div class="work">
-        <article data-reveal style="--c:var(--blush)">
-          <div>
-            <div class="label">Now</div>
-            <h3>Chemistry in a robotics lab</h3>
-            <p>PhD student in the D2Smell project at KTH RPL with Danica Kragic Jensfelt. I'm the chemistry expert in the team.</p>
-          </div>
-          <div class="where">KTH · Stockholm · 2026 –</div>
-        </article>
-        <article data-reveal style="--c:var(--lilac);--d:120ms">
-          <div>
-            <div class="label">AstraZeneca</div>
-            <h3>AI that designs molecules</h3>
-            <p>Chemical language models and uncertainty-aware reinforcement learning for drug discovery, in the Molecular AI team.</p>
-          </div>
-          <div class="where">Gothenburg · 2024 – 2026</div>
-        </article>
-        <article data-reveal style="--c:var(--mint);--d:240ms">
-          <div>
-            <div class="label">Before</div>
-            <h3>From proteins to sequences</h3>
-            <p>Structural biology of adenovirus proteins at CNB in Madrid, then sequencing analysis of barcoded AAV libraries in Lund.</p>
-          </div>
-          <div class="where">Madrid · Lund · 2019 – 2024</div>
-        </article>
-      </div>
+      <dl class="facts" data-reveal>
+        <div><dt>Division</dt><dd>Robotics, Perception and Learning, KTH</dd></div>
+        <div><dt>Project</dt><dd>D2Smell, with Danica Kragic Jensfelt</dd></div>
+        <div><dt>Before</dt><dd>Molecular AI, AstraZeneca</dd></div>
+      </dl>
     </section>
 
     <section class="wrap section" id="publications">
       <div class="section-head">
-        <h2 class="h1" data-split>Publications &amp; talks</h2>
+        <h2 class="h1" data-split>Publications</h2>
         <div class="label" data-reveal>Most recent first</div>
       </div>
       <ol class="pubs">
@@ -104,16 +73,6 @@
           </a>
         </li>
         <li data-reveal>
-          <div class="row">
-            <div class="meta"><span class="kind talk">Talk</span><span class="when">2026</span></div>
-            <div>
-              <h3>Uncertainty-aware reinforcement learning for chemical language models</h3>
-              <p class="venue">MAINFRAME Symposium on AI-Driven Small-Molecule Drug Discovery</p>
-            </div>
-            <span></span>
-          </div>
-        </li>
-        <li data-reveal>
           <a href="https://doi.org/10.1038/s44386-026-00056-3">
             <div class="meta"><span class="kind">Journal</span><span class="when">2026</span></div>
             <div>
@@ -122,16 +81,6 @@
             </div>
             <span class="go">↗</span>
           </a>
-        </li>
-        <li data-reveal>
-          <div class="row">
-            <div class="meta"><span class="kind talk">Talk</span><span class="when">2026</span></div>
-            <div>
-              <h3>Diversity Beats Size Scaling for Chemical Language Models</h3>
-              <p class="venue">Northern Lights Deep Learning Conference (NLDL)</p>
-            </div>
-            <span></span>
-          </div>
         </li>
       </ol>
     </section>
@@ -189,7 +138,7 @@
         scale: mobile ? 0.75 : 0.9,
         x: mobile ? 0 : 0.4,
         y: mobile ? 0.34 : 0.14,
-        opacity: 1 - 0.75 * p,
+        opacity: 1 - 0.45 * p,
       }, first);
       mol.setDisperse(0.35 * p);
       first = false;

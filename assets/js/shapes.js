@@ -9,6 +9,8 @@ export const ELEMENTS = {
   P: { r: 0.075, color: '#ee9a6c' }, // DNA backbone: peach
   B: { r: 0.065, color: '#b994e0' }, // DNA base: lilac
   A: { r: 0.06,  color: '#7a64e0' }, // protein alpha carbon (recoloured along the chain)
+  H: { r: 0.058, color: '#4a3342' }, // adenovirus hexon capsomer
+  K: { r: 0.05,  color: '#ee9a6c' }, // adenovirus fibre knob
 };
 
 const deg = (d) => (d * Math.PI) / 180;
@@ -143,7 +145,67 @@ function normalise(shape) {
   return shape;
 }
 
+// ---- Glucose (pyranose ring drawn flat): ring oxygen plus OH groups ------------
+const glucose = () => flatMolecule((r, ext) => {
+  // Ring positions r[0..5]; make r[5] the ring oxygen.
+  return { ringOxygen: 5, subs: [ext(r[0], 90, 'O'), ext(r[1], 150, 'O'), ext(r[2], 210, 'O'), ext(r[3], 270, 'O'), ext(ext(r[4], 330, 'C'), 30, 'O')] };
+});
+function glucoseShape() {
+  const s = glucose();
+  s.atoms[5].e = 'O';
+  return s;
+}
+
+// ---- Adenovirus: icosahedral capsid of capsomers, with a fibre at each vertex --
+function adenovirus() {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const V = [
+    [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+    [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+    [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1],
+  ].map((v) => { const l = Math.hypot(...v); return v.map((c) => c / l); });
+  const F = [
+    [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  ];
+  const atoms = [];
+  const bonds = [];
+  const seen = new Map();
+  const n = 4; // capsomers along each edge
+  const addCapsomer = (p, isVertex) => {
+    const key = p.map((c) => c.toFixed(3)).join(',');
+    if (seen.has(key)) return seen.get(key);
+    // pentons (vertices) violet, hexons plum-to-rose by height
+    const color = isVertex ? '#7a64e0' : mixHex('#4a3342', '#e8577e', (p[1] + 1) / 2);
+    atoms.push({ x: p[0], y: p[1], z: p[2], e: isVertex ? 'P' : 'H', color });
+    seen.set(key, atoms.length - 1);
+    return atoms.length - 1;
+  };
+  for (const [a, b, c] of F) {
+    for (let i = 0; i <= n; i++) {
+      for (let j = 0; j <= n - i; j++) {
+        const p = [0, 1, 2].map((k) => V[a][k] + (i / n) * (V[b][k] - V[a][k]) + (j / n) * (V[c][k] - V[a][k]));
+        addCapsomer(p, (i === 0 && j === 0) || i === n || j === n && i === 0);
+      }
+    }
+  }
+  // Capsid edges: draw them as bonds so the icosahedron reads clearly.
+  const vIdx = V.map((v) => seen.get(v.map((c) => c.toFixed(3)).join(',')));
+  const edges = new Set();
+  for (const [a, b, c] of F) for (const [u, w] of [[a, b], [b, c], [c, a]]) edges.add(u < w ? `${u}-${w}` : `${w}-${u}`);
+  for (const e of edges) { const [u, w] = e.split('-').map(Number); bonds.push([vIdx[u], vIdx[w]]); }
+  // Fibres: a thin shaft out of each penton, ending in a knob.
+  V.forEach((v, i) => {
+    const knob = { x: v[0] * 1.55, y: v[1] * 1.55, z: v[2] * 1.55, e: 'K', color: '#ee9a6c' };
+    atoms.push(knob);
+    bonds.push([vIdx[i], atoms.length - 1]);
+  });
+  return { atoms, bonds };
+}
+
 export const SHAPES = {
+  adenovirus: () => normalise(adenovirus()),
+  glucose: () => normalise(glucoseShape()),
   protein: () => normalise(protein()),
   dna: () => normalise(dna()),
   aspirin: () => normalise(aspirin()),

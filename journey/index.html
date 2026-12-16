@@ -30,10 +30,10 @@
 
   <ol class="rail" id="rail" aria-hidden="true">
     <li><span>2026 · KTH</span></li>
-    <li><span>2025 · Thesis</span></li>
     <li><span>2024 · AstraZeneca</span></li>
     <li><span>2023 · Lund</span></li>
-    <li><span>2019 · Madrid</span></li>
+    <li><span>2022 · CNB</span></li>
+    <li><span>2022 · CBMSO</span></li>
   </ol>
 
   <main>
@@ -66,50 +66,35 @@
       </div>
     </section>
 
-    <!-- Phase 2 · Master thesis -->
-    <section class="phase" data-tint="var(--lilac)">
+    <!-- Phase 2 · AstraZeneca (associate scientist + master thesis) -->
+    <section class="phase" data-tint="var(--peach)" data-az>
       <div class="wrap phase-head">
-        <div class="years" data-reveal>2025 — 2026</div>
-        <h2 class="h1" data-split>Generating molecules with uncertainty in mind</h2>
-        <div class="mol" data-reveal>fig. 02 — paracetamol · CC(=O)Nc1ccc(O)cc1</div>
+        <div class="years" data-reveal>2024 — 2026</div>
+        <h2 class="h1" data-split>AI that designs molecules</h2>
+        <div class="mol" data-reveal>fig. 02 — aspirin · CC(=O)Oc1ccccc1C(=O)O</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
-          <div class="where">AstraZeneca · Molecular AI · Master thesis</div>
+          <div class="where">AstraZeneca · Molecular AI · Gothenburg</div>
           <p>
-            I developed <strong>uncertainty-aware reinforcement learning</strong> methods for molecular generation, designed
-            reproducible workflows to evaluate them, and worked with medicinal chemists and AI researchers on drug discovery
-            projects. Supervised by Jon Paul Janet.
+            Two years in AstraZeneca's Molecular AI team, supervised by Jon Paul Janet: first as an
+            <strong>Associate Scientist</strong>, then for my <strong>master thesis</strong>.
+          </p>
+          <p>
+            I started by studying how <strong>chemical language models</strong> (transformers and RNNs that read and write
+            molecules as text) scale, building large-scale training and benchmarking pipelines for molecular foundation models.
+            For my thesis I then developed <strong>uncertainty-aware reinforcement learning</strong> to steer those models
+            towards useful molecules, working with medicinal chemists on drug discovery projects.
           </p>
           <a class="paper" href="https://arxiv.org/abs/2606.24990">
             <span class="label">arXiv 2026 · submitted to Chemical Science ↗</span>
             <span class="t">Uncertainty-aware reinforcement learning for chemical language models</span>
           </a>
-          <ul class="tags"><li>reinforcement learning</li><li>uncertainty</li><li>molecular generation</li></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Phase 3 · AstraZeneca -->
-    <section class="phase" data-tint="var(--peach)">
-      <div class="wrap phase-head">
-        <div class="years" data-reveal>2024 — 2025</div>
-        <h2 class="h1" data-split>Language models that speak chemistry</h2>
-        <div class="mol" data-reveal>fig. 03 — aspirin · CC(=O)Oc1ccccc1C(=O)O</div>
-      </div>
-      <div class="wrap phase-body">
-        <div class="panel" data-reveal>
-          <div class="where">AstraZeneca · Molecular AI · Associate Scientist</div>
-          <p>
-            I studied how <strong>chemical language models</strong> (transformers and RNNs that read and write molecules as
-            text) scale. I built large-scale training and benchmarking pipelines for molecular foundation models and analysed
-            their robustness and generalisation. Supervised by Jon Paul Janet.
-          </p>
           <a class="paper" href="https://doi.org/10.1038/s44386-026-00056-3">
-            <span class="label">npj Drug Discovery 2026 · NLDL 2026 ↗</span>
+            <span class="label">npj Drug Discovery 2026 ↗</span>
             <span class="t">Diversity Beats Size Scaling for Chemical Language Models</span>
           </a>
-          <ul class="tags"><li>transformers</li><li>RNNs</li><li>scaling laws</li></ul>
+          <ul class="tags"><li>chemical language models</li><li>reinforcement learning</li><li>scaling laws</li><li>drug discovery</li></ul>
         </div>
       </div>
     </section>
@@ -119,7 +104,7 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2023 — 2024</div>
         <h2 class="h1" data-split>From structures to sequences</h2>
-        <div class="mol" data-reveal>fig. 04 — DNA double helix</div>
+        <div class="mol" data-reveal>fig. 03 — DNA double helix</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -137,26 +122,41 @@
       </div>
     </section>
 
-    <!-- Phase 5 · Madrid -->
+    <!-- Phase 4 · Madrid, CNB (bachelor thesis) -->
     <section class="phase" data-tint="var(--butter)">
       <div class="wrap phase-head">
-        <div class="years" data-reveal>2019 — 2023</div>
-        <h2 class="h1" data-split>Where it started: the wet lab</h2>
-        <div class="mol" data-reveal>fig. 05 — protein backbone · three-helix bundle</div>
+        <div class="years" data-reveal>2022 — 2023 · Madrid</div>
+        <h2 class="h1" data-split>Inside a virus</h2>
+        <div class="mol" data-reveal>fig. 04 — human adenovirus: icosahedral capsid and fibres</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
-          <div class="where">Universidad Autónoma de Madrid · Bachelor in Biochemistry</div>
+          <div class="where">Centro Nacional de Biotecnología (CNB) · Bachelor thesis</div>
           <p>
-            For my bachelor thesis at the <strong>Centro Nacional de Biotecnología (CNB)</strong>, I worked on the structural
-            characterisation of the core proteins of human adenovirus type 5 (Ad5), supervised by Carmen San Martín Pastrana
-            and Ester Ortega Portero.
+            I studied <strong>Biochemistry</strong> at Universidad Autónoma de Madrid. For my bachelor thesis at the CNB, I worked
+            on the <strong>structural characterisation of the core proteins of human adenovirus type 5 (Ad5)</strong>, supervised
+            by Carmen San Martín Pastrana and Ester Ortega Portero.
           </p>
+          <ul class="tags"><li>structural biology</li><li>adenovirus</li><li>proteins</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 5 · Madrid, CBMSO (Sara Cogliati) -->
+    <section class="phase" data-tint="var(--lilac)" data-critter>
+      <div class="wrap phase-head">
+        <div class="years" data-reveal>2022 — 2023 · Madrid</div>
+        <h2 class="h1" data-split>Where it started: the wet lab</h2>
+        <div class="mol" data-reveal>fig. 05 — a lab mouse, seen from above</div>
+      </div>
+      <div class="wrap phase-body">
+        <div class="panel" data-reveal>
+          <div class="where">Centro de Biología Molecular Severo Ochoa (CBMSO) · Internship</div>
           <p>
-            Alongside, I interned at the Centro de Biología Molecular Severo Ochoa (CBMSO) with Sara Cogliati, studying the
-            molecular mechanisms of sex differences in metabolism, physiology and disease.
+            My first lab: an internship with <strong>Sara Cogliati</strong>, studying the
+            <strong>molecular mechanisms of sex differences in metabolism, physiology and disease</strong>.
           </p>
-          <ul class="tags"><li>structural biology</li><li>proteins</li><li>adenovirus</li></ul>
+          <ul class="tags"><li>metabolism</li><li>physiology</li><li>wet lab</li></ul>
         </div>
       </div>
     </section>
@@ -171,16 +171,30 @@
   </main>
 
   <script type="module">
-    import { ParticleMolecule } from '../assets/js/particles.js';
+    import { ParticleMolecule, textDrawing } from '../assets/js/particles.js';
     import { initReveals, clamp01 } from '../assets/js/reveal.js';
 
     initReveals();
 
-    const shapes = ['cloud', 'vanillin', 'paracetamol', 'aspirin', 'dna', 'protein'];
+    // The last stage is a loose cloud: no molecule, just the mouse.
+    const shapes = ['cloud', 'vanillin', 'aspirin', 'dna', 'adenovirus', 'cloud'];
     const mol = new ParticleMolecule(document.getElementById('mol'), shapes);
     mol.setStage(1);
 
     const phases = [...document.querySelectorAll('.phase')];
+    const azIndex = phases.findIndex((p) => p.hasAttribute('data-az'));
+    const critterIndex = phases.findIndex((p) => p.hasAttribute('data-critter'));
+
+    // A particle mouse chasing a rolling ball around the molecule, for the CBMSO chapter.
+    const critter = mol.addCritter();
+
+    // AstraZeneca wordmark made of particles, in AstraZeneca's mulberry-to-gold colours.
+    // It assembles while the AstraZeneca chapter is on screen and scatters when you leave it.
+    let az = null;
+    document.fonts.ready.then(() => {
+      az = mol.addDrawing(textDrawing('AstraZeneca'), { colors: ['#830051', '#f0ab00'], aspect: 5, opacity: 0.75, scatter: 0.25 });
+      onScroll();
+    });
     const end = document.getElementById('end');
     const rail = document.getElementById('rail');
     const railItems = [...rail.children];
@@ -208,10 +222,19 @@
       // The molecule stays put on the left; only its particles move between phases.
       // On phones it sits faintly behind the text.
       const endP = clamp01((vh - end.getBoundingClientRect().top) / vh);
-      const base = mobile ? { scale: 0.62, x: 0, y: 0.2, opacity: 0.3 } : { scale: 0.78, x: -0.5, y: 0, opacity: 1 };
-      mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) }, first);
+      const base = mobile ? { scale: 0.62, x: 0, y: 0.2, opacity: 0.6 } : { scale: 0.78, x: -0.5, y: 0, opacity: 1 };
+      // In the mouse chapter the particles become a faint loose cloud, so the mouse stands out.
+      const mouseP = critterIndex >= 0 ? enter[critterIndex] : 0;
+      mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * (1 - 0.55 * mouseP) }, first);
+      mol.setLoose(mouseP);
       mol.setDisperse(0.6 * endP);
       first = false;
+      if (az) {
+        // Sits above the molecule, on the left, as a steady title.
+        az.setLayout(mobile ? { x: 0, y: 0.74, width: 0.7 } : { x: -0.5, y: 0.74, width: 0.28, maxPx: 560 });
+        az.show(idx === azIndex);
+      }
+      critter.show(idx === critterIndex && endP < 0.5);
 
       if (idx !== current) {
         current = idx;
