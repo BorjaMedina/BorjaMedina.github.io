@@ -294,6 +294,27 @@ export class ParticleMolecule {
     this.uniforms.uLoose.value = v;
   }
 
+  /**
+   * How much the given elements are covering the molecule on screen right now (0..1).
+   * Uses the molecule's target position and size, so it doesn't lag behind the smoothing.
+   */
+  coverage(els) {
+    if (this.dead) return 0;
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    const L = this.layout.target;
+    const cx = (0.5 + L.x / 2) * W, cy = (0.5 - L.y / 2) * H;
+    const r = 0.36 * Math.min(W, H) * L.scale * 1.15;
+    let best = 0;
+    for (const el of els) {
+      const b = el.getBoundingClientRect();
+      const ox = Math.min(b.right, cx + r) - Math.max(b.left, cx - r);
+      const oy = Math.min(b.bottom, cy + r) - Math.max(b.top, cy - r);
+      if (ox <= 0 || oy <= 0) continue;
+      best = Math.max(best, Math.min(1, oy / Math.min(b.height, r)));
+    }
+    return best;
+  }
+
   /** 0..1 multiplier on the molecule only (layout opacity fades the whole scene, drawings included). */
   setMoleculeDim(v) {
     if (this.dead) return;

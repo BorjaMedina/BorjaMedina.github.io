@@ -31,9 +31,9 @@
   <main>
     <header class="wrap hero">
       <div class="hero-fig label" data-reveal style="--d:900ms">fig. 01 — vanillin<br><code>COc1cc(C=O)ccc1O</code></div>
-      <div class="label" data-reveal>Chemistry × Machine learning</div>
-      <h1 class="display" data-split>Borja Medina de las Heras</h1>
-      <div class="sub">
+      <div class="label" data-reveal data-fade-bg>Chemistry × Machine learning</div>
+      <h1 class="display" data-split data-fade-bg>Borja Medina de las Heras</h1>
+      <div class="sub" data-fade-bg>
         <p class="lead" data-reveal style="--d:300ms">
           PhD student at KTH Robotics, Perception and Learning. I work where molecules meet machine learning.
         </p>
@@ -58,11 +58,11 @@
 
     <section class="wrap section" id="publications">
       <div class="section-head">
-        <h2 class="h1" data-split>Publications</h2>
+        <h2 class="h1" data-split data-fade-bg>Publications</h2>
         <div class="label" data-reveal>Most recent first</div>
       </div>
       <ol class="pubs">
-        <li data-reveal>
+        <li data-reveal data-fade-bg>
           <a href="https://arxiv.org/abs/2606.24990">
             <div class="meta"><span class="kind">Preprint</span><span class="when">2026</span></div>
             <div>
@@ -72,7 +72,7 @@
             <span class="go">↗</span>
           </a>
         </li>
-        <li data-reveal>
+        <li data-reveal data-fade-bg>
           <a href="https://doi.org/10.1038/s44386-026-00056-3">
             <div class="meta"><span class="kind">Journal</span><span class="when">2026</span></div>
             <div>
@@ -128,6 +128,7 @@
 
     const nav = document.getElementById('nav');
     let first = true;
+    const fadeEls = [...document.querySelectorAll('[data-fade-bg]')];
     function onScroll() {
       const vh = window.innerHeight;
       const mobile = window.innerWidth < 900;
@@ -138,7 +139,8 @@
         scale: mobile ? 0.75 : 0.9,
         x: mobile ? 0 : 0.4,
         y: mobile ? 0.34 : 0.14,
-        opacity: 1 - 0.45 * p,
+        // Phones: when text (the hero, the publications) crosses the molecule, the background fades back.
+        opacity: (1 - 0.45 * p) * (1 - 0.85 * (mobile ? mol.coverage(fadeEls) : 0)),
       }, first);
       mol.setDisperse(0.35 * p);
       first = false;

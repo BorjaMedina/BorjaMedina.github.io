@@ -38,9 +38,9 @@
 
   <main>
     <header class="wrap j-intro">
-      <div class="label" data-reveal>Research journey</div>
-      <h1 class="display" data-split style="max-width:12ch">Follow the molecules back</h1>
-      <p class="lead" data-reveal style="--d:300ms">
+      <div class="label" data-reveal data-fade-bg>Research journey</div>
+      <h1 class="display" data-split data-fade-bg style="max-width:12ch">Follow the molecules back</h1>
+      <p class="lead" data-reveal data-fade-bg style="--d:300ms">
         Each stage of my research has been about a different kind of molecule. Starting today, scroll back in time and watch
         each one break apart and become the one before it.
       </p>
@@ -201,6 +201,7 @@
     const nav = document.getElementById('nav');
     const root = document.documentElement;
     let current = -2;
+    const fadeEls = [...document.querySelectorAll('[data-fade-bg]')];
     let first = true;
 
     function onScroll() {
@@ -235,7 +236,9 @@
       }
       // Phones: while a title scrolls over the background, the whole background (molecule, name, mouse)
       // fades back together, then returns for the next chapter.
-      const bgFade = mobile ? 1 - 0.85 * titleUp : 1;
+      // ...and the same for the opening title and text, measured by how much they cover the molecule.
+      const cover = mobile ? mol.coverage(fadeEls) : 0;
+      const bgFade = mobile ? 1 - 0.85 * Math.max(titleUp, cover) : 1;
       mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * bgFade }, first);
       // In the mouse chapter only the loose cloud is dimmed, so the mouse stands out.
       mol.setMoleculeDim(1 - 0.55 * mouseP);
