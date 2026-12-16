@@ -694,7 +694,10 @@ class ParticleCritter {
     this.mouse.update(dt, k);
     this.point.update(dt, k);
     if (!this.mouse.points.visible) { this.started = false; return; }
-    const R = h.group.scale.x; // molecule radius in world units: the scale of the scene
+    // Scale of the scene: the molecule radius, but on narrow portrait screens (phones) use the screen
+    // width instead, so the mouse stays a readable size and has room to run.
+    const portrait = h.visW / h.visH < 0.8;
+    const R = portrait ? Math.max(h.group.scale.x, h.visW * 0.36) : h.group.scale.x;
     const c = h.group.position;
 
     if (!this.started) {

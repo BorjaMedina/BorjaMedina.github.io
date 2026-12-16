@@ -147,7 +147,6 @@
       <div class="wrap phase-head">
         <div class="years" data-reveal>2022 — 2023 · Madrid</div>
         <h2 class="h1" data-split>Where it started: the wet lab</h2>
-        <div class="mol" data-reveal>fig. 05 — a lab mouse, seen from above</div>
       </div>
       <div class="wrap phase-body">
         <div class="panel" data-reveal>
@@ -201,7 +200,9 @@
     const nav = document.getElementById('nav');
     const root = document.documentElement;
     let current = -2;
-    const fadeEls = [...document.querySelectorAll('[data-fade-bg]')];
+    // Text that fades the background on phones while it crosses the molecule:
+    // the opening title and text, and every chapter title block.
+    const fadeEls = [...document.querySelectorAll('[data-fade-bg], .phase-head > *')];
     let first = true;
 
     function onScroll() {
@@ -228,17 +229,11 @@
       // In the mouse chapter the particles become a faint loose cloud, so the mouse stands out.
       const mouseP = critterIndex >= 0 ? enter[critterIndex] : 0;
       // How far the current chapter's title has scrolled up past the top of the screen (0..1).
-      let titleUp = 0;
-      if (mobile && idx >= 0) {
-        // Starts once the title reaches the molecule (~18% of a screen scrolled), done ~25% later.
-        titleUp = clamp01((-tops[idx] - vh * 0.18) / (vh * 0.25));
-        if (idx + 1 < phases.length) titleUp *= 1 - enter[idx + 1];
-      }
-      // Phones: while a title scrolls over the background, the whole background (molecule, name, mouse)
-      // fades back together, then returns for the next chapter.
-      // ...and the same for the opening title and text, measured by how much they cover the molecule.
+      // Phones: while a title crosses the molecule, the whole background (molecule, name, mouse)
+      // fades back together, in proportion to how much of it the title covers. It returns as soon as
+      // the title has passed, so there are no empty screens between chapters.
       const cover = mobile ? mol.coverage(fadeEls) : 0;
-      const bgFade = mobile ? 1 - 0.85 * Math.max(titleUp, cover) : 1;
+      const bgFade = 1 - 0.85 * cover;
       mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * bgFade }, first);
       // In the mouse chapter only the loose cloud is dimmed, so the mouse stands out.
       mol.setMoleculeDim(1 - 0.55 * mouseP);
