@@ -140,7 +140,8 @@
         x: mobile ? 0 : 0.4,
         y: mobile ? 0.34 : 0.14,
         // Phones: when text (the hero, the publications) crosses the molecule, the background fades back.
-        opacity: (1 - 0.45 * p) * (1 - 0.85 * (mobile ? mol.coverage(fadeEls) : 0)),
+        // At the very top it stays fully visible; the fade only builds once you start scrolling.
+        opacity: (1 - 0.45 * p) * (1 - 0.85 * (mobile ? mol.coverage(fadeEls) * clamp01(window.scrollY / (vh * 0.15)) : 0)),
       }, first);
       mol.setDisperse(0.35 * p);
       first = false;
