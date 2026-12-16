@@ -305,3 +305,23 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
   .j-end { min-height: 70vh; gap: 24px; }
   .j-end .h1 { font-size: 2.2rem; }
 }
+
+/* ---- journey: caption floating at the molecule's top-right corner ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fig-float {
+  position: absolute; transform: translateX(-100%); text-align: right;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 14px; border-radius: 999px;
+  /* a soft halo of the page colour, just enough to lift it off the particles */
+  background: radial-gradient(closest-side, rgba(251, 244, 243, 0.94), rgba(251, 244, 243, 0.7) 65%, rgba(251, 244, 243, 0));
+  transition: opacity 0.35s linear;
+  pointer-events: none; white-space: nowrap;
+}
+.fig-float .t { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.fig-float .smiles { font-family: var(--mono); font-size: 0.78rem; color: var(--ink); }
+.fig-float .smiles:empty { display: none; }
+@media (max-width: 700px) {
+  .fig-float { padding: 8px 10px; gap: 2px; white-space: normal; max-width: 72vw; }
+  .fig-float .t { font-size: 0.64rem; }
+  .fig-float .smiles { font-size: 0.68rem; }
+}
