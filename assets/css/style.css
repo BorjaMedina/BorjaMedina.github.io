@@ -125,13 +125,13 @@ p { margin: 0 0 1em; }
 .scroll-cue::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--fg); animation: cue 2.2s var(--ease) infinite; }
 @keyframes cue { to { top: 100%; } }
 
-.statement { padding: 26vh 0 20vh; }
+.statement { padding-top: 26vh; padding-bottom: 20vh; }
 .statement p {
   font-weight: 200; letter-spacing: -0.025em; line-height: 1.12;
   font-size: clamp(2rem, 4.6vw, 4rem); max-width: 22ch; margin: 0;
 }
 
-.section { padding: 14vh 0; }
+.section { padding-top: 14vh; padding-bottom: 14vh; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 56px; flex-wrap: wrap; }
 .section-head .h1 { max-width: 14ch; }
 
@@ -190,7 +190,7 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
 .phase-head .h1 { margin-top: 16px; max-width: 14ch; font-size: clamp(2.2rem, 4.2vw, 3.8rem); }
 .phase-head .mol { margin-top: 28px; font-family: var(--mono); font-size: 0.76rem; color: var(--ink); }
 
-.phase-body { padding: 0 0 30vh; }
+.phase-body { padding-bottom: 30vh; }
 /* Desktop: the molecule owns the left half, all text lives in the right half. */
 @media (min-width: 901px) {
   /* half of the content width (the .wrap is at most --max wide), not half of the window */
@@ -253,7 +253,7 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
 }
 
 /* ---- landing: compact facts under the about statement ---- */
-.statement { padding: 22vh 0 12vh; }
+.statement { padding-top: 22vh; padding-bottom: 12vh; }
 .facts {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 64px 0 0; max-width: 960px;
   padding: 26px 30px; border-radius: 20px;
@@ -263,3 +263,45 @@ footer .small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted
 .facts dt { font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
 .facts dd { margin: 0; color: var(--fg); font-size: 1.08rem; font-weight: 400; }
 @media (max-width: 700px) { .facts { grid-template-columns: 1fr; gap: 18px; } }
+
+/* ================= PHONE SPACING =================
+   Tighter vertical rhythm, thinner cards, and the journey molecule in the top half
+   with titles in the bottom half so they never overlap. */
+@media (max-width: 700px) {
+  /* landing */
+  .hero { padding-bottom: 9vh; }
+  .hero .label { margin-bottom: 18px; }
+  .hero .sub { margin-top: 22px; gap: 20px; }
+  .statement { padding-top: 14vh; padding-bottom: 6vh; }
+  .statement p { font-size: 1.85rem; line-height: 1.15; }
+  .facts { margin-top: 36px; padding: 20px 20px; gap: 16px; border-radius: 16px; }
+  .facts dd { font-size: 1rem; }
+  .section { padding-top: 9vh; padding-bottom: 6vh; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 28px; }
+  .section-head .h1 { font-size: 2.3rem; }
+  .pubs a, .pubs .row { padding: 22px 0; gap: 8px 16px; }
+  .pubs h3 { font-size: 1.12rem; }
+  .cta { margin: 4vh 0 10vh; padding: 30px 24px; border-radius: 20px; gap: 22px; }
+  .cta .h1 { font-size: 1.85rem; line-height: 1.12; }
+  footer { padding: 40px 0 48px; }
+  footer .wrap { gap: 24px; }
+  footer .small { margin-top: 16px; }
+
+  /* journey */
+  .j-intro { justify-content: flex-end; padding-bottom: 12vh; }
+  .j-intro .display { font-size: 2.6rem; }
+  .j-intro .lead { margin-top: 18px; font-size: 1.05rem; }
+  .phase { min-height: 165vh; }
+  .phase-head { justify-content: flex-end; padding-bottom: 12vh; }
+  .phase-head .h1 { font-size: 2.2rem; margin-top: 12px; }
+  .phase-head .mol { margin-top: 18px; font-size: 0.7rem; }
+  .phase-body { padding-bottom: 18vh; }
+  .phase-body .panel { padding: 22px 20px; border-radius: 18px; }
+  .panel .where { margin-bottom: 14px; font-size: 0.7rem; }
+  .panel p { font-size: 0.98rem; }
+  .panel .paper { margin-top: 14px; padding: 14px 16px; border-radius: 12px; }
+  .panel .paper span.t { font-size: 1rem; }
+  .tags { margin-top: 16px; gap: 6px; }
+  .j-end { min-height: 70vh; gap: 24px; }
+  .j-end .h1 { font-size: 2.2rem; }
+}

@@ -222,7 +222,8 @@
       // The molecule stays put on the left; only its particles move between phases.
       // On phones it sits faintly behind the text.
       const endP = clamp01((vh - end.getBoundingClientRect().top) / vh);
-      const base = mobile ? { scale: 0.62, x: 0, y: 0.2, opacity: 0.6 } : { scale: 0.78, x: -0.5, y: 0, opacity: 1 };
+      // Phones: molecule in the top half, titles in the bottom half.
+      const base = mobile ? { scale: 0.6, x: 0, y: 0.4, opacity: 0.9 } : { scale: 0.78, x: -0.5, y: 0, opacity: 1 };
       // In the mouse chapter the particles become a faint loose cloud, so the mouse stands out.
       const mouseP = critterIndex >= 0 ? enter[critterIndex] : 0;
       mol.setLayout({ ...base, opacity: base.opacity * (1 - 0.5 * endP) * (1 - 0.55 * mouseP) }, first);
@@ -231,7 +232,7 @@
       first = false;
       if (az) {
         // Sits above the molecule, on the left, as a steady title.
-        az.setLayout(mobile ? { x: 0, y: 0.74, width: 0.7 } : { x: -0.5, y: 0.74, width: 0.28, maxPx: 560 });
+        az.setLayout(mobile ? { x: 0, y: 0.86, width: 0.62 } : { x: -0.5, y: 0.74, width: 0.28, maxPx: 560 });
         az.show(idx === azIndex);
       }
       critter.show(idx === critterIndex && endP < 0.5);
