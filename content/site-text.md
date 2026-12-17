@@ -54,7 +54,7 @@ Papers, newest first:
 
 1. **Uncertainty-aware reinforcement learning for chemical language models**
    - Type: Preprint · 2026
-   - Authors and venue: Medina, B. & Janet, J.P. · arXiv · submitted to Chemical Science
+   - Authors and venue: Medina, B. & Janet, J.P. · arXiv
    - Link: https://arxiv.org/abs/2606.24990
 2. **Diversity Beats Size Scaling for Chemical Language Models**
    - Type: Journal · 2026
@@ -123,7 +123,7 @@ Papers, newest first:
  
 
 - Paper links in the card:
-  - arXiv 2026 · submitted to Chemical Science: Uncertainty-aware reinforcement learning for chemical language models
+  - arXiv 2026: Uncertainty-aware reinforcement learning for chemical language models
   - npj Drug Discovery 2026: Diversity Beats Size Scaling for Chemical Language Models
 - Tags: chemical language models · reinforcement learning · scaling laws · drug discovery
 

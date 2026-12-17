@@ -31,10 +31,11 @@ export async function loadNose(src) {
   g.clearRect(0, 0, w, h);
   g.putImageData(d, 0, 0);
   const norm = Math.hypot(0.5, 0.5);
+  const offsetX = 0.28; // shift the nose to the right of the shared position (in shape units)
   return {
-    shape: { draw: (ctx, W, H) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, W, H); }, aspect: w / h, imageColors: true, thick: 0.1 },
+    shape: { draw: (ctx, W, H) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, W, H); }, aspect: w / h, imageColors: true, thick: 0.1, offsetX },
     // nostril position in the shape's own coordinates (what ParticleMolecule.screenOf expects)
-    nostril: { x: ((w - NOSTRIL.x) / w - 0.5) / norm, y: (0.5 - NOSTRIL.y / h) / norm },
+    nostril: { x: ((w - NOSTRIL.x) / w - 0.5) / norm + offsetX, y: (0.5 - NOSTRIL.y / h) / norm },
   };
 }
 
@@ -140,7 +141,7 @@ export class SmellAir {
       if (q.u >= 1) { Object.assign(q, this.spawn(0)); continue; } // breathed in; a new one starts far away
       const [x, y, tx, ty] = SmellAir.at(lane.P, Math.max(0, q.u));
       const px = x - ty * q.o, py = y + tx * q.o;
-      const a = Math.min(1, q.u * 14) * Math.min(1, (1 - q.u) * 12) * this.vis * 0.6;
+      const a = Math.min(1, q.u * 14) * Math.min(1, (1 - q.u) * 12) * this.vis * 0.85;
       if (a < 0.01 || px < -40 || px > this.w + 40 || py < -40 || py > this.h + 40) continue;
       ctx.globalAlpha = a;
       ctx.fillStyle = q.c;

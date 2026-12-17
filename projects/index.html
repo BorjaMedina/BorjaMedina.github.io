@@ -83,7 +83,7 @@
               <span class="cap">Past a point, a bigger model or more data stops helping. Diversifying the training data keeps adding hits.</span>
             </a>
             <a class="sub" href="https://arxiv.org/abs/2606.24990">
-              <span class="label">arXiv 2026 · submitted to Chemical Science ↗</span>
+              <span class="label">arXiv 2026 ↗</span>
               <span class="t">Uncertainty-aware reinforcement learning for chemical language models</span>
               <svg data-diagram="uncertainty" aria-label="Standard reinforcement learning drifts into unknown chemistry; the uncertainty-aware agent stays in known chemistry and finds more true hits"></svg>
               <span class="cap">Staying where predictions can be trusted: the true hit rate goes from 0.5 to 0.75.</span>
@@ -213,10 +213,12 @@
     const azLogo = new Image();
     azLogo.src = '../assets/img/astrazeneca-symbol.png';
     await Promise.all([document.fonts.ready, logo.decode().catch(() => {}), azLogo.decode().catch(() => {})]);
-    registerImageShape('azname', { draw: (ctx, W, H) => ctx.drawImage(azLogo, 0, 0, W, H), aspect: azLogo.naturalWidth / azLogo.naturalHeight, imageColors: true, thick: 0.12 });
+    // The logos hold still, so on a wide screen they can be bigger and sit further right; phones keep them as they are.
+    const bigLogo = window.innerWidth >= 900 ? { size: 1.45, offsetX: 0.3 } : {};
+    registerImageShape('azname', { draw: (ctx, W, H) => ctx.drawImage(azLogo, 0, 0, W, H), aspect: azLogo.naturalWidth / azLogo.naturalHeight, imageColors: true, thick: 0.12, ...bigLogo });
     const nose = await loadNose('../assets/img/smell-nose.jpg');
     registerImageShape('nose', nose.shape);
-    registerImageShape('igemlogo', { draw: (ctx, W, H) => ctx.drawImage(logo, 0, 0, W, H), aspect: 1840 / 2016, imageColors: true, thick: 0.1 });
+    registerImageShape('igemlogo', { draw: (ctx, W, H) => ctx.drawImage(logo, 0, 0, W, H), aspect: 1840 / 2016, imageColors: true, thick: 0.1, ...bigLogo });
     // stages: 1 molecule, 2 odour plume (KTH, smell), 3 AstraZeneca, 4 iGEM logo, 5 adenovirus
     const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', pickMolecule(), 'nose', 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3, 4] });
     mol.setStage(1);
@@ -302,7 +304,7 @@
       // the mark changes as soon as the next chapter's title comes into view, a little before it reaches mid-screen
       let mIdx = -1;
       tops.forEach((t, i) => { if (t <= vh * 0.78) mIdx = i; });
-      const markOf = { 0: [2, 0.26], [azIndex]: [3, 0.18], [igemIndex]: [4, 0.18], [virusIndex]: [5, 0.18] }[mIdx];
+      const markOf = { 0: [2, 0.65], [azIndex]: [3, 0.55], [igemIndex]: [4, 0.55], [virusIndex]: [5, 0.55] }[mIdx];
       if (markOf) {
         const ramp = clamp01((vh * 0.95 - tops[mIdx]) / (vh * 0.5));
         mol.setStage(markOf[0]);

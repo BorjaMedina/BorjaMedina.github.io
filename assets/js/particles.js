@@ -33,7 +33,7 @@ export function registerImageShape(name, opts) { IMAGE_SHAPES[name] = opts; }
 
 function sampleImageShape(o, M, seed) {
   const r = rng(seed);
-  const { draw, aspect, colors = ['#830051', '#f0ab00'], imageColors = false, thick = 0.1 } = o;
+  const { draw, aspect, colors = ['#830051', '#f0ab00'], imageColors = false, thick = 0.1, offsetX = 0, size = 1 } = o;
   const W = 1000, H = Math.round(W / aspect);
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -55,7 +55,7 @@ function sampleImageShape(o, M, seed) {
     const i = (y * W + x) * 4;
     if (px[i + 3] < 128) continue;
     if (imageColors && px[i] > 238 && px[i + 1] > 238 && px[i + 2] > 238) continue; // empty background / white fills
-    pos.set([(x / W - 0.5) / norm, ((0.5 - y / H) / aspect) / norm, ((r() - 0.5) * thick) / norm], n * 3);
+    pos.set([((x / W - 0.5) / norm) * size + offsetX, (((0.5 - y / H) / aspect) / norm) * size, ((r() - 0.5) * thick) / norm], n * 3);
     const f = x / W;
     const rgb = imageColors ? [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255] : [0, 1, 2].map((k) => (ca[k] + (cb[k] - ca[k]) * f) / 255);
     col.set(rgb, n * 3);
