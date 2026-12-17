@@ -424,17 +424,17 @@ canvas.mini { display: block; width: 100%; height: 210px; margin-top: 10px; }
 @keyframes d-band { to { transform: scaleX(1); opacity: var(--o, 1); } }
 @media (prefers-reduced-motion: reduce) { .d-band { transform: none; opacity: 1; animation: none !important; } }
 
-/* ---- phones and tablets: chapters follow each other closely, no empty screens between them ---- */
+/* ---- phones and tablets: chapters follow each other closely, with a clear but short pause between them ---- */
 @media (max-width: 900px) {
-  .hero { min-height: 82svh; padding-bottom: 5vh; }
-  .j-intro { min-height: 74svh; padding-bottom: 3vh; }
-  .phase { min-height: 0; padding: 3vh 0 0; }
-  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 1.5vh; }
-  .phase-head .h1 { margin-top: 8px; }
+  .hero { min-height: 96svh; padding-bottom: 7vh; }
+  .j-intro { min-height: 92svh; padding-bottom: 6vh; }
+  .phase { min-height: 0; padding: 9vh 0 0; }
+  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 3vh; }
+  .phase-head .h1 { margin-top: 10px; }
   .phase-body { padding-bottom: 0; }
-  .statement { padding-top: 7vh; padding-bottom: 3vh; }
-  .section { padding-top: 5vh; padding-bottom: 3vh; }
-  .section-head { margin-bottom: 18px; }
-  .cta { margin: 2vh 0 5vh; }
-  .j-end { min-height: 34svh; gap: 20px; padding-top: 6vh; padding-bottom: 6vh; }
+  .statement { padding-top: 11vh; padding-bottom: 5vh; }
+  .section { padding-top: 8vh; padding-bottom: 5vh; }
+  .section-head { margin-bottom: 22px; }
+  .cta { margin: 3vh 0 7vh; }
+  .j-end { min-height: 48svh; gap: 22px; padding-top: 8vh; padding-bottom: 8vh; }
 }
