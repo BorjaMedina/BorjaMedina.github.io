@@ -76,13 +76,13 @@
           <div class="where">AstraZeneca · Molecular AI · Gothenburg</div>
           <p>Two years in AstraZeneca's Molecular AI team (supervised by Jon Paul Janet).</p>
           <div class="duo">
-            <a class="sub" href="https://doi.org/10.1038/s44386-026-00056-3">
+            <a class="sub" href="https://doi.org/10.1038/s44386-026-00056-3" data-goatcounter-click="paper-diversity-npj" data-goatcounter-title="paper-diversity-npj">
               <span class="label">npj Drug Discovery 2026 ↗</span>
               <span class="t">Diversity Beats Size Scaling for Chemical Language Models</span>
               <svg data-diagram="scaling" aria-label="Scaling up flattens out, while diversifying the data keeps increasing the number of hits"></svg>
               <span class="cap">Past a point, a bigger model or more data stops helping. Diversifying the training data keeps adding hits.</span>
             </a>
-            <a class="sub" href="https://arxiv.org/abs/2606.24990">
+            <a class="sub" href="https://arxiv.org/abs/2606.24990" data-goatcounter-click="paper-uncertainty-arxiv" data-goatcounter-title="paper-uncertainty-arxiv">
               <span class="label">arXiv 2026 ↗</span>
               <span class="t">Uncertainty-aware reinforcement learning for chemical language models</span>
               <svg data-diagram="uncertainty" aria-label="Standard reinforcement learning drifts into unknown chemistry; the uncertainty-aware agent stays in known chemistry and finds more true hits"></svg>
@@ -115,7 +115,7 @@
               <svg data-diagram="barcodes" aria-label="From seven million long reads to 1.5 million peptide-barcode pairs, then barcode counts per sample as rank-frequency curves"></svg>
               <span class="cap">From millions of reads to a look-up table, then the barcode counts of each sample compared.</span>
             </div>
-            <a class="sub igem" href="https://2024.igem.wiki/lund/">
+            <a class="sub igem" href="https://2024.igem.wiki/lund/" data-goatcounter-click="igem-wiki" data-goatcounter-title="igem-wiki">
               <div class="igem-head">
                 <img src="../assets/img/methane-remoover-logo.png" alt="Methane RemOOver logo: a cow's head" width="72" height="79">
                 <div>
@@ -188,8 +188,8 @@
     <section class="wrap j-end" id="end">
       <h2 class="h1" data-split>And that's where it began.</h2>
       <div data-reveal style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-        <a class="btn" href="../#publications">Publications <span class="arr">→</span></a>
-        <a class="btn ghost" href="../#contact">Get in touch</a>
+        <a class="btn" href="../#publications" data-goatcounter-click="projects-end-publications" data-goatcounter-title="projects-end-publications">Publications <span class="arr">→</span></a>
+        <a class="btn ghost" href="../#contact" data-goatcounter-click="projects-end-contact" data-goatcounter-title="projects-end-contact">Get in touch</a>
       </div>
     </section>
   </main>
@@ -220,9 +220,57 @@
     registerImageShape('nose', nose.shape);
     registerImageShape('igemlogo', { draw: (ctx, W, H) => ctx.drawImage(logo, 0, 0, W, H), aspect: 1840 / 2016, imageColors: true, thick: 0.1, ...bigLogo });
     // stages: 1 molecule, 2 odour plume (KTH, smell), 3 AstraZeneca, 4 iGEM logo, 5 adenovirus
-    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', pickMolecule(), 'nose', 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3, 4] });
+    const firstMol = pickMolecule();
+    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', firstMol, 'nose', 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3, 4] });
     mol.setStage(1);
 
+    // At the very end ("And that's where it began") a few small molecules float around the closing text on a wide
+    // screen. Each lives for ~20 s: it fades in at a random spot in the margins, drifts, fades out, and comes back
+    // somewhere else as a different molecule. Each is its own tiny particle scene on a small canvas.
+    const floaters = [];
+    let floatBase = 0;
+    if (window.innerWidth >= 900) {
+      const used = [firstMol];
+      for (let i = 0; i < 4; i++) {
+        const keys = [];
+        for (let j = 0; j < 4; j++) { const k = pickMolecule(null, [...used, ...keys]); keys.push(k); }
+        used.push(...keys);
+        const cv = document.createElement('canvas');
+        cv.className = 'float-mol';
+        document.querySelector('.backdrop').appendChild(cv);
+        const fm = new ParticleMolecule(cv, ['cloud', ...keys], { count: 1800 });
+        fm.setLayout({ scale: 1.25, x: 0, y: 0, opacity: 0 }, true);
+        fm.setStage(1);
+        const P = 17 + Math.random() * 7; // seconds per life
+        floaters.push({ fm, cv, n: keys.length, P, t0: performance.now() / 1000 - Math.random() * P, cyc: -1 });
+      }
+      // a random spot in the left or right margin that is not close to another floating molecule
+      const place = (f) => {
+        for (let tries = 0; tries < 30; tries++) {
+          const left = Math.random() < 0.5 ? 1 + Math.random() * 15 : 78 + Math.random() * 14;
+          const top = 6 + Math.random() * 66;
+          const size = 220 + Math.random() * 90;
+          const clash = floaters.some((o) => o !== f && o.spot && Math.abs(o.spot.left - left) < 14 && Math.abs(o.spot.top - top) < 28);
+          if (clash && tries < 29) continue;
+          f.spot = { left, top };
+          const dx = (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 40), dy = (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 50);
+          f.cv.style.cssText = `left:${left}%;top:${top}%;width:${size}px;height:${size}px;--dx:${dx}px;--dy:${dy}px;animation-duration:${(f.P * 3) | 0}s;animation-delay:-${(Math.random() * f.P) | 0}s`;
+          return;
+        }
+      };
+      (function floatTick(ts) {
+        requestAnimationFrame(floatTick);
+        const now = ts / 1000;
+        for (const f of floaters) {
+          const age = now - f.t0, cyc = Math.floor(age / f.P);
+          if (cyc !== f.cyc) { f.cyc = cyc; place(f); f.fm.setStage(1 + (cyc % f.n)); }
+          const ph = age - cyc * f.P;
+          const life = Math.min(1, ph / 3, (f.P - ph) / 3); // fade in and out over 3 s
+          const e = life * life * (3 - 2 * life);
+          f.fm.setLayout({ opacity: floatBase * e });
+        }
+      })(performance.now());
+    }
     // Odorant particles drift through the KTH section and the nose breathes them in (see nose.js).
     const air = new SmellAir(document.getElementById('smell'), { count: window.innerWidth < 700 ? 80 : 160 });
     let airWant = 0;
@@ -325,6 +373,9 @@
       }
       first = false;
 
+      // the floating molecules fade in as the closing section arrives, while the background marks fade out
+      floatBase = 0.45 * endFade;
+
       const endP = clamp01((vh - end.getBoundingClientRect().top) / vh);
       // The mouse only runs around inside the CBMSO box.
       const cb = cbmso.getBoundingClientRect();
@@ -343,5 +394,7 @@
     window.addEventListener('resize', onScroll);
     onScroll();
   </script>
+  <!-- Privacy-friendly visit counter (GoatCounter): no cookies, and it ignores localhost, so local previews are not counted. -->
+  <script data-goatcounter="https://borjamedina.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

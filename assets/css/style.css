@@ -438,3 +438,9 @@ canvas.mini { display: block; width: 100%; height: 210px; margin-top: 10px; }
   .cta { margin: 4vh 0 9vh; }
   .j-end { min-height: 48svh; gap: 22px; padding-top: 8vh; padding-bottom: 8vh; }
 }
+
+/* ---- small molecules drifting in the margins of the projects page (wide screens only) ---- */
+.backdrop canvas.float-mol { position: absolute; inset: auto; animation: floatDrift 80s ease-in-out infinite alternate; will-change: transform; }
+@keyframes floatDrift { from { transform: translate(0, 0); } to { transform: translate(var(--dx, 30px), var(--dy, 40px)); } }
+@media (prefers-reduced-motion: reduce) { .backdrop canvas.float-mol { animation: none; } }
+@media (max-width: 899px) { .backdrop canvas.float-mol { display: none; } }

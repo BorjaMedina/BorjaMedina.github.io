@@ -55,8 +55,9 @@ export const MOLECULES = {
 };
 
 export function pickMolecule(name, exclude) {
-  // `exclude` is a key returned by an earlier call, so a page can ask for a second, different molecule.
-  const names = Object.keys(MOLECULES).filter((n) => 'smiles:' + n !== exclude);
+  // `exclude` is a key (or a list of keys) returned by earlier calls, so a page can ask for different molecules.
+  const skip = [].concat(exclude || []);
+  const names = Object.keys(MOLECULES).filter((n) => !skip.includes('smiles:' + n));
   name = name || names[Math.floor(Math.random() * names.length)];
   const m = MOLECULES[name];
   const key = 'smiles:' + name;
