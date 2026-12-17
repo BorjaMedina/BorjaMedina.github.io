@@ -164,14 +164,16 @@ const vertexShader = /* glsl */ `
   uniform float uMouseStr;  // 0..1, fades in while the cursor moves
   uniform float uMouseR;    // radius of influence, world units
   uniform float uLoose;     // 0..1, treat every particle as loose
-  uniform float uHaloSpin;  // extra turn of the loose halo particles only (a flat logo itself stays face-on)
+  uniform float uSpin;      // the steady turn of the page (radians)
+  uniform float uSpinFrom;  // turn applied to a particle that has not left the current shape yet
+  uniform float uSpinTo;    // turn applied to a particle that has arrived at the next shape (0 for a flat one: face-on)
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
     float d = aSeed.x;
-    // Each particle starts its journey with a small delay, so the molecule dissolves gradually.
-    float t = clamp((uMix - d * 0.4) / 0.6, 0.0, 1.0);
+    // Each particle starts its journey after its own delay, so particles stream one after another (no block).
+    float t = clamp((uMix - d * 0.55) / 0.45, 0.0, 1.0);
     float e = t * t * (3.0 - 2.0 * t);
     float burst = sin(3.14159265 * t);
 
@@ -179,10 +181,11 @@ const vertexShader = /* glsl */ `
     vec3 dir = normalize(aSeed.yzw * 2.0 - 1.0 + 1e-4);
     // No swirl and no burst: every particle travels straight to its place, so a shape collapses into the next.
 
-    if (aHalo > 0.5) {
-      float hc = cos(uHaloSpin), hs = sin(uHaloSpin);
-      p.xz = vec2(hc * p.x - hs * p.z, hs * p.x + hc * p.z);
-    }
+    // Turn each particle by its own angle, blending from the old shape's turn to the new one's as it travels, so a
+    // flat shape is built face-on (never seen from behind) and no block ever rotates. The loose halo keeps turning.
+    float rot = aHalo > 0.5 ? uSpin : mix(uSpinFrom, uSpinTo, e);
+    float hc = cos(rot), hs = sin(rot);
+    p.xz = vec2(hc * p.x - hs * p.z, hs * p.x + hc * p.z);
 
     // Gentle shimmer at rest, and an optional drift apart.
     float tt = uTime * 0.6;
@@ -277,7 +280,9 @@ export class ParticleMolecule {
       uMouseStr: { value: 0 },
       uMouseR: { value: 0.4 },
       uLoose: { value: 0 },
-      uHaloSpin: { value: 0 },
+      uSpin: { value: 0 },
+      uSpinFrom: { value: 0 },
+      uSpinTo: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({
       vertexShader, fragmentShader, uniforms: this.uniforms,
@@ -384,6 +389,15 @@ export class ParticleMolecule {
     this.disperse.target = d;
   }
 
+  /** Where a point of the current shape (shape coordinates, z = 0) is on the canvas, in CSS pixels. */
+  screenOf(lx, ly) {
+    const v = new THREE.Vector3(lx, ly, 0);
+    this.group.updateMatrixWorld(true);
+    this.points.localToWorld(v);
+    v.project(this.camera);
+    return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
+  }
+
   resize() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
@@ -446,20 +460,19 @@ export class ParticleMolecule {
     this.uniforms.uDisperse.value = this.disperse.cur;
 
     // Rotation: slow spin plus a little parallax from the pointer
-    // One steady rotation that never resets. Molecules and the virus turn as a whole; a flat logo (the AstraZeneca
-    // symbol, the iGEM logo) stays face-on and only the loose particles around it keep turning.
+    // One steady rotation that never resets, applied per particle in the shader. A flat shape (a logo, the nose) is
+    // built face-on: its particles are turned back to the front as they arrive, and turn again as they leave it.
     if (!this.reduced) this.spin += dt * 0.18;
+    this.uniforms.uSpin.value = this.spin;
+    this.uniforms.uSpinFrom.value = this.flat.includes(a) ? 0 : this.spin;
+    this.uniforms.uSpinTo.value = this.flat.includes(a + 1) ? 0 : this.spin;
     let near = 0;
     for (const i of this.flat) near = Math.max(near, 1 - Math.min(1, Math.abs(this.stage - i) / 0.5));
     const sm = near * near * (3 - 2 * near);
-    const TAU = Math.PI * 2;
-    const wrapped = this.spin - Math.round(this.spin / TAU) * TAU;
-    const bodySpin = wrapped * (1 - sm);
-    this.uniforms.uHaloSpin.value = this.spin - bodySpin;
     this.pointer.x += (this.pointer.tx - this.pointer.x) * k(0.05);
     this.pointer.y += (this.pointer.ty - this.pointer.y) * k(0.05);
     const live = 1 - 0.85 * sm;
-    this.points.rotation.set(-0.15 * (1 - sm) + this.pointer.y * 0.25 * live, bodySpin + this.pointer.x * 0.4 * live, 0);
+    this.points.rotation.set(this.pointer.y * 0.25 * live, this.pointer.x * 0.4 * live, 0);
 
     this.uniforms.uTime.value += dt;
     for (const w of this.extras || []) w.update(dt, k);

@@ -14,6 +14,7 @@
   <div class="backdrop" aria-hidden="true">
     <div class="tint"></div>
     <canvas id="mol"></canvas>
+    <canvas id="smell"></canvas>
   </div>
   <!-- A second, transparent canvas above the text, only for the roaming mouse. -->
   <canvas id="top" class="overlay" aria-hidden="true"></canvas>
@@ -195,6 +196,7 @@
 
   <script type="module">
     import { ParticleMolecule, registerImageShape, textDrawing } from '../assets/js/particles.js';
+    import { loadNose, SmellAir } from '../assets/js/nose.js';
     import { pickMolecule } from '../assets/js/molecules.js';
     import { registerProteins } from '../assets/js/proteins.js';
     import { initReveals, clamp01 } from '../assets/js/reveal.js';
@@ -212,10 +214,22 @@
     azLogo.src = '../assets/img/astrazeneca-symbol.png';
     await Promise.all([document.fonts.ready, logo.decode().catch(() => {}), azLogo.decode().catch(() => {})]);
     registerImageShape('azname', { draw: (ctx, W, H) => ctx.drawImage(azLogo, 0, 0, W, H), aspect: azLogo.naturalWidth / azLogo.naturalHeight, imageColors: true, thick: 0.12 });
+    const nose = await loadNose('../assets/img/smell-nose.jpg');
+    registerImageShape('nose', nose.shape);
     registerImageShape('igemlogo', { draw: (ctx, W, H) => ctx.drawImage(logo, 0, 0, W, H), aspect: 1840 / 2016, imageColors: true, thick: 0.1 });
-    // stages: 1 molecule, 2 AstraZeneca, 3 iGEM logo, 4 adenovirus
-    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', pickMolecule(), 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3] });
+    // stages: 1 molecule, 2 odour plume (KTH, smell), 3 AstraZeneca, 4 iGEM logo, 5 adenovirus
+    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', pickMolecule(), 'nose', 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3, 4] });
     mol.setStage(1);
+
+    // Odorant particles drift through the KTH section and the nose breathes them in (see nose.js).
+    const air = new SmellAir(document.getElementById('smell'), { count: window.innerWidth < 700 ? 80 : 160 });
+    let airWant = 0;
+    (function followNose() {
+      requestAnimationFrame(followNose);
+      if (!airWant && air.vis < 0.01) return;
+      const a = mol.screenOf(nose.nostril.x, nose.nostril.y), b = mol.screenOf(nose.nostril.x + 1, nose.nostril.y);
+      air.setNose(a.x, a.y, Math.hypot(b.x - a.x, b.y - a.y) * 1.414, airWant);
+    })();
 
     // AlphaFold models of the two core proteins, in the CNB box: protein V, its truncated construct, then IVa2.
     // The small canvas has its own renderer and only draws (and cycles) while it is on screen.
@@ -280,7 +294,7 @@
 
       // The opening molecule sits beside the title (above it on phones) and fades out and loosens as you scroll on.
       // Then, chapter by chapter, the same particles become a faint mark behind the right side of the text:
-      // the AstraZeneca symbol (stage 2), the iGEM logo (3), an adenovirus (4); they leave at the end.
+      // an odour plume (stage 2), the AstraZeneca symbol (3), the iGEM logo (4), an adenovirus (5); they leave at the end.
       const p = clamp01(window.scrollY / vh);
       const gone = clamp01((window.scrollY - vh * 0.25) / (vh * 0.6));
       const cover = mobile ? mol.coverage(fadeEls) * clamp01(window.scrollY / (vh * 0.15)) : 0;
@@ -288,19 +302,21 @@
       // the mark changes as soon as the next chapter's title comes into view, a little before it reaches mid-screen
       let mIdx = -1;
       tops.forEach((t, i) => { if (t <= vh * 0.78) mIdx = i; });
-      const markOf = { [azIndex]: [2, 0.18], [igemIndex]: [3, 0.18], [virusIndex]: [4, 0.18] }[mIdx];
+      const markOf = { 0: [2, 0.26], [azIndex]: [3, 0.18], [igemIndex]: [4, 0.18], [virusIndex]: [5, 0.18] }[mIdx];
       if (markOf) {
         const ramp = clamp01((vh * 0.95 - tops[mIdx]) / (vh * 0.5));
         mol.setStage(markOf[0]);
         mol.setLayout({
-          scale: mobile ? 1.1 : 1.15, x: mobile ? 0 : 0.64, y: mobile ? 0.1 : 0.02,
+          scale: mobile ? 0.75 : 0.95, x: mobile ? 0 : 0.5, y: mobile ? 0.34 : 0.06,
           opacity: markOf[1] * (mobile ? 0.65 : 1) * ramp * (1 - endFade),
         }, first);
-        mol.setDisperse(markOf[0] === 4 ? 0.04 : 0); // words and logos stay crisp
+        mol.setDisperse(markOf[0] === 5 ? 0.04 : 0); // words and logos stay crisp
+        airWant = markOf[0] === 2 ? ramp * (1 - endFade) : 0;
       } else {
+        airWant = 0;
         mol.setStage(1);
         mol.setLayout({
-          scale: mobile ? 0.75 : 0.9, x: mobile ? 0 : 0.4, y: mobile ? 0.34 : 0.1,
+          scale: mobile ? 0.75 : 0.95, x: mobile ? 0 : 0.5, y: mobile ? 0.34 : 0.06,
           opacity: (1 - gone) * (1 - 0.85 * cover),
         }, first);
         mol.setDisperse(0.5 * p);
