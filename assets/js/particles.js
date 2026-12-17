@@ -176,10 +176,11 @@ const vertexShader = /* glsl */ `
 
     vec3 p = mix(position, aB, e);
     vec3 dir = normalize(aSeed.yzw * 2.0 - 1.0 + 1e-4);
-    p += dir * burst * (0.25 + 0.6 * d);
+    // Each particle follows a gently curved path to its place (a small sideways bulge, no explosion).
+    p += dir * burst * (0.05 + 0.1 * d);
 
     // Swirl around the vertical axis while in flight.
-    float ang = burst * (1.2 + 2.4 * d);
+    float ang = burst * (0.18 + 0.3 * d);
     float c = cos(ang), s = sin(ang);
     p.xz = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
 
@@ -203,7 +204,7 @@ const vertexShader = /* glsl */ `
     vec4 mv = viewMatrix * world;
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uWorld * (0.7 + 0.8 * aSeed.y) * uPointScale / -mv.z;
-    vAlpha = (1.0 - 0.25 * burst) * (1.0 - 0.4 * uDisperse);
+    vAlpha = (1.0 - 0.1 * burst) * (1.0 - 0.4 * uDisperse);
   }
 `;
 
@@ -228,9 +229,8 @@ export class ParticleMolecule {
     this.canvas = canvas;
     // Stage numbers of flat shapes (a word, a logo): they swing to face the front as they form, then keep turning.
     this.flat = flat;
+    this.small = window.innerWidth < 700; // phones: quicker morphs and moves
     this.spinV = 0.18;
-    this.hold = 0;
-    this.released = false; // set by the page: the reader is scrolling on, so stop holding the front and turn
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const M = count || (window.innerWidth < 700 ? 3500 : 7000);
 
@@ -401,7 +401,18 @@ export class ParticleMolecule {
     const k = (rate) => 1 - Math.pow(1 - rate, dt * 60); // frame-rate independent easing
 
     // Morph progress
-    if (!this.reduced) this.stage += (this.target - this.stage) * k(0.045);
+    // The morph follows a critically damped spring: it eases in, glides and eases out, with no sudden start,
+    // so one shape becomes the next smoothly (a little quicker on phones).
+    if (!this.reduced) {
+      const w = this.small ? 2.4 : 1.7;
+      this.stageV = this.stageV || 0;
+      for (let left = dt; left > 1e-6;) {
+        const h = Math.min(left, 1 / 120);
+        this.stageV += ((this.target - this.stage) * w * w - 2 * w * this.stageV) * h;
+        this.stage += this.stageV * h;
+        left -= h;
+      }
+    }
     const last = this.data.length - 1;
     const a = last === 0 ? 0 : Math.min(Math.floor(this.stage), last - 1);
     const mix = last === 0 ? 0 : Math.max(0, Math.min(1, (this.stage - a - 0.1) / 0.8));
@@ -409,7 +420,7 @@ export class ParticleMolecule {
     this.uniforms.uMix.value = mix;
 
     // Layout: size, position, opacity
-    const L = this.layout, kk = k(0.06);
+    const L = this.layout, kk = k(this.small ? 0.11 : 0.06);
     for (const key of ['scale', 'x', 'y', 'opacity']) L.cur[key] += (L.target[key] - L.cur[key]) * kk;
     const base = 0.36 * Math.min(this.visH, this.visW);
     const s = base * L.cur.scale;
@@ -434,18 +445,10 @@ export class ParticleMolecule {
     this.uniforms.uDisperse.value = this.disperse.cur;
 
     // Rotation: slow spin plus a little parallax from the pointer
-    // A flat shape (a word, a logo) first turns to face the front, so it can be read, and after a couple of
-    // seconds starts to turn slowly like everything else.
-    let near = 0;
-    for (const i of this.flat) near = Math.max(near, 1 - Math.min(1, Math.abs(this.stage - i) / 0.6));
-    const sm = near * near * (3 - 2 * near);
-    this.hold = near > 0.98 ? this.hold + dt : 0;
-    const settle = this.hold > 1.2 || this.released ? 0 : sm;
-    if (!this.reduced) {
-      this.spinV += (0.18 * (1 - settle) - this.spinV) * k(0.05);
-      const front = Math.round(this.spin / (Math.PI * 2)) * Math.PI * 2;
-      this.spin += this.spinV * dt + (front - this.spin) * k(0.08) * settle;
-    }
+    // One steady rotation for every shape. It never resets or snaps when the shape changes, so a molecule,
+    // a logo and a virus all keep turning from wherever the previous one was.
+    if (!this.reduced) this.spin += dt * 0.18;
+    const sm = 0;
     this.pointer.x += (this.pointer.tx - this.pointer.x) * k(0.05);
     this.pointer.y += (this.pointer.ty - this.pointer.y) * k(0.05);
     const live = 1 - 0.85 * sm;

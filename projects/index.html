@@ -268,7 +268,6 @@
     let current = -2;
     const fadeEls = [...document.querySelectorAll('.j-intro [data-fade-bg]')];
     let first = true;
-    let markStage = 0, markScroll = 0;
 
     function onScroll() {
       const vh = window.innerHeight;
@@ -286,13 +285,12 @@
       const gone = clamp01((window.scrollY - vh * 0.25) / (vh * 0.6));
       const cover = mobile ? mol.coverage(fadeEls) * clamp01(window.scrollY / (vh * 0.15)) : 0;
       const endFade = clamp01((vh - end.getBoundingClientRect().top) / (vh * 0.8));
-      const markOf = { [azIndex]: [2, 0.2], [igemIndex]: [3, 0.28], [virusIndex]: [4, 0.18] }[idx];
-      // A word or logo faces the front as it forms; as soon as you scroll on from there it starts to turn.
-      if (markOf && markOf[0] !== markStage) { markStage = markOf[0]; markScroll = window.scrollY; }
-      if (!markOf) markStage = 0;
-      mol.released = !!markOf && Math.abs(window.scrollY - markScroll) > 70;
+      // the mark changes as soon as the next chapter's title comes into view, a little before it reaches mid-screen
+      let mIdx = -1;
+      tops.forEach((t, i) => { if (t <= vh * 0.78) mIdx = i; });
+      const markOf = { [azIndex]: [2, 0.18], [igemIndex]: [3, 0.18], [virusIndex]: [4, 0.18] }[mIdx];
       if (markOf) {
-        const ramp = clamp01((vh * 0.9 - tops[idx]) / (vh * 0.7));
+        const ramp = clamp01((vh * 0.95 - tops[mIdx]) / (vh * 0.5));
         mol.setStage(markOf[0]);
         mol.setLayout({
           scale: mobile ? 1.1 : 1.15, x: mobile ? 0 : 0.64, y: mobile ? 0.1 : 0.02,

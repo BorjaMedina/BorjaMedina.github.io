@@ -423,3 +423,12 @@ canvas.mini { display: block; width: 100%; height: 210px; margin-top: 10px; }
 .diagram.play .d-band { animation: d-band 0.7s var(--ease) forwards; }
 @keyframes d-band { to { transform: scaleX(1); opacity: var(--o, 1); } }
 @media (prefers-reduced-motion: reduce) { .d-band { transform: none; opacity: 1; animation: none !important; } }
+
+/* ---- phones and tablets: chapters follow each other closely, no empty screens between them ---- */
+@media (max-width: 900px) {
+  .j-intro { min-height: 88svh; padding-bottom: 6vh; }
+  .phase { min-height: 0; padding: 9vh 0 3vh; }
+  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 3vh; }
+  .phase-body { padding-bottom: 0; }
+  .j-end { min-height: 46vh; }
+}
