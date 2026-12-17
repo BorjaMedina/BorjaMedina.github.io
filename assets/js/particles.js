@@ -164,6 +164,7 @@ const vertexShader = /* glsl */ `
   uniform float uMouseStr;  // 0..1, fades in while the cursor moves
   uniform float uMouseR;    // radius of influence, world units
   uniform float uLoose;     // 0..1, treat every particle as loose
+  uniform float uHaloSpin;  // extra turn of the loose halo particles only (a flat logo itself stays face-on)
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -176,13 +177,12 @@ const vertexShader = /* glsl */ `
 
     vec3 p = mix(position, aB, e);
     vec3 dir = normalize(aSeed.yzw * 2.0 - 1.0 + 1e-4);
-    // Each particle follows a gently curved path to its place (a small sideways bulge, no explosion).
-    p += dir * burst * (0.05 + 0.1 * d);
+    // No swirl and no burst: every particle travels straight to its place, so a shape collapses into the next.
 
-    // Swirl around the vertical axis while in flight.
-    float ang = burst * (0.18 + 0.3 * d);
-    float c = cos(ang), s = sin(ang);
-    p.xz = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
+    if (aHalo > 0.5) {
+      float hc = cos(uHaloSpin), hs = sin(uHaloSpin);
+      p.xz = vec2(hc * p.x - hs * p.z, hs * p.x + hc * p.z);
+    }
 
     // Gentle shimmer at rest, and an optional drift apart.
     float tt = uTime * 0.6;
@@ -277,6 +277,7 @@ export class ParticleMolecule {
       uMouseStr: { value: 0 },
       uMouseR: { value: 0.4 },
       uLoose: { value: 0 },
+      uHaloSpin: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({
       vertexShader, fragmentShader, uniforms: this.uniforms,
@@ -445,14 +446,20 @@ export class ParticleMolecule {
     this.uniforms.uDisperse.value = this.disperse.cur;
 
     // Rotation: slow spin plus a little parallax from the pointer
-    // One steady rotation for every shape. It never resets or snaps when the shape changes, so a molecule,
-    // a logo and a virus all keep turning from wherever the previous one was.
+    // One steady rotation that never resets. Molecules and the virus turn as a whole; a flat logo (the AstraZeneca
+    // symbol, the iGEM logo) stays face-on and only the loose particles around it keep turning.
     if (!this.reduced) this.spin += dt * 0.18;
-    const sm = 0;
+    let near = 0;
+    for (const i of this.flat) near = Math.max(near, 1 - Math.min(1, Math.abs(this.stage - i) / 0.5));
+    const sm = near * near * (3 - 2 * near);
+    const TAU = Math.PI * 2;
+    const wrapped = this.spin - Math.round(this.spin / TAU) * TAU;
+    const bodySpin = wrapped * (1 - sm);
+    this.uniforms.uHaloSpin.value = this.spin - bodySpin;
     this.pointer.x += (this.pointer.tx - this.pointer.x) * k(0.05);
     this.pointer.y += (this.pointer.ty - this.pointer.y) * k(0.05);
     const live = 1 - 0.85 * sm;
-    this.points.rotation.set(-0.15 * (1 - sm) + this.pointer.y * 0.25 * live, this.spin + this.pointer.x * 0.4 * live, 0);
+    this.points.rotation.set(-0.15 * (1 - sm) + this.pointer.y * 0.25 * live, bodySpin + this.pointer.x * 0.4 * live, 0);
 
     this.uniforms.uTime.value += dt;
     for (const w of this.extras || []) w.update(dt, k);

@@ -426,9 +426,15 @@ canvas.mini { display: block; width: 100%; height: 210px; margin-top: 10px; }
 
 /* ---- phones and tablets: chapters follow each other closely, no empty screens between them ---- */
 @media (max-width: 900px) {
-  .j-intro { min-height: 88svh; padding-bottom: 6vh; }
-  .phase { min-height: 0; padding: 9vh 0 3vh; }
-  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 3vh; }
+  .hero { min-height: 82svh; padding-bottom: 5vh; }
+  .j-intro { min-height: 74svh; padding-bottom: 3vh; }
+  .phase { min-height: 0; padding: 3vh 0 0; }
+  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 1.5vh; }
+  .phase-head .h1 { margin-top: 8px; }
   .phase-body { padding-bottom: 0; }
-  .j-end { min-height: 46vh; }
+  .statement { padding-top: 7vh; padding-bottom: 3vh; }
+  .section { padding-top: 5vh; padding-bottom: 3vh; }
+  .section-head { margin-bottom: 18px; }
+  .cta { margin: 2vh 0 5vh; }
+  .j-end { min-height: 34svh; gap: 20px; padding-top: 6vh; padding-bottom: 6vh; }
 }
