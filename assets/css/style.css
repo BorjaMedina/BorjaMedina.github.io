@@ -428,13 +428,13 @@ canvas.mini { display: block; width: 100%; height: 210px; margin-top: 10px; }
 @media (max-width: 900px) {
   .hero { min-height: 96svh; padding-bottom: 7vh; }
   .j-intro { min-height: 92svh; padding-bottom: 6vh; }
-  .phase { min-height: 0; padding: 9vh 0 0; }
-  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 3vh; }
+  .phase { min-height: 0; padding: 14vh 0 0; }
+  .phase-head { min-height: 0; justify-content: flex-start; padding-bottom: 4vh; }
   .phase-head .h1 { margin-top: 10px; }
   .phase-body { padding-bottom: 0; }
-  .statement { padding-top: 11vh; padding-bottom: 5vh; }
-  .section { padding-top: 8vh; padding-bottom: 5vh; }
+  .statement { padding-top: 14vh; padding-bottom: 7vh; }
+  .section { padding-top: 12vh; padding-bottom: 7vh; }
   .section-head { margin-bottom: 22px; }
-  .cta { margin: 3vh 0 7vh; }
+  .cta { margin: 4vh 0 9vh; }
   .j-end { min-height: 48svh; gap: 22px; padding-top: 8vh; padding-bottom: 8vh; }
 }
