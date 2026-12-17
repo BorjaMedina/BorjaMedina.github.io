@@ -6,6 +6,11 @@ export const ELEMENTS = {
   C: { r: 0.1,   color: '#4a3342' }, // carbon: plum ink
   O: { r: 0.11,  color: '#e8577e' }, // oxygen: rose
   N: { r: 0.105, color: '#7a64e0' }, // nitrogen: violet
+  Ca: { r: 0.034, color: '#7a64e0' }, // protein C-alpha trace (coloured along the chain)
+  Hy: { r: 0.05, color: '#c9aab8' }, // hydrogen: small and pale, so rings read as 3D
+  S: { r: 0.115, color: '#d9a21b' }, // sulfur: amber
+  F: { r: 0.08,  color: '#58b99d' }, // fluorine / chlorine: mint
+  Cl: { r: 0.105, color: '#58b99d' },
   P: { r: 0.075, color: '#ee9a6c' }, // DNA backbone: peach
   B: { r: 0.065, color: '#b994e0' }, // DNA base: lilac
   A: { r: 0.06,  color: '#7a64e0' }, // protein alpha carbon (recoloured along the chain)
@@ -136,7 +141,7 @@ export function hexToRgb(h) {
 }
 
 // Centre on the origin and scale so the farthest atom sits at radius 1.
-function normalise(shape) {
+export function normalise(shape) {
   const n = shape.atoms.length;
   const c = shape.atoms.reduce((m, a) => ({ x: m.x + a.x / n, y: m.y + a.y / n, z: m.z + a.z / n }), { x: 0, y: 0, z: 0 });
   let max = 0;

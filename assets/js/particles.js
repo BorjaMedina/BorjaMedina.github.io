@@ -26,8 +26,57 @@ function randomDir(r) {
   return [x / l, y / l, z / l];
 }
 
+// Flat shapes painted from a drawing or an image (a word, a logo), so the same particles that make the
+// molecules can also morph into them. Registered by name and used like any other shape.
+const IMAGE_SHAPES = {};
+export function registerImageShape(name, opts) { IMAGE_SHAPES[name] = opts; }
+
+function sampleImageShape(o, M, seed) {
+  const r = rng(seed);
+  const { draw, aspect, colors = ['#830051', '#f0ab00'], imageColors = false, thick = 0.1 } = o;
+  const W = 1000, H = Math.round(W / aspect);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#000';
+  ctx.strokeStyle = '#000';
+  draw(ctx, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const pos = new Float32Array(M * 3);
+  const col = new Float32Array(M * 3);
+  const nMain = haloStart(M);
+  const norm = Math.hypot(0.5, 0.5 / aspect); // half-diagonal, so the shape fits the unit sphere like a molecule
+  const ca = hexToRgb(colors[0]), cb = hexToRgb(colors[colors.length - 1]);
+  const picked = [];
+  let n = 0, tries = 0;
+  while (n < nMain && tries < M * 600) {
+    tries++;
+    const x = (r() * W) | 0, y = (r() * H) | 0;
+    const i = (y * W + x) * 4;
+    if (px[i + 3] < 128) continue;
+    if (imageColors && px[i] > 238 && px[i + 1] > 238 && px[i + 2] > 238) continue; // empty background / white fills
+    pos.set([(x / W - 0.5) / norm, ((0.5 - y / H) / aspect) / norm, ((r() - 0.5) * thick) / norm], n * 3);
+    const f = x / W;
+    const rgb = imageColors ? [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255] : [0, 1, 2].map((k) => (ca[k] + (cb[k] - ca[k]) * f) / 255);
+    col.set(rgb, n * 3);
+    if (picked.length < 200) picked.push(rgb);
+    n++;
+  }
+  // The halo is the same loose cloud as around every molecule.
+  const tint = hexToRgb(BOND_TINT).map((v) => v / 255);
+  for (let k = nMain; k < M; k++) {
+    const d = randomDir(r);
+    const rad = 0.55 + 1.15 * Math.pow(r(), 0.7);
+    pos.set([d[0] * rad, d[1] * rad * 0.9, d[2] * rad], k * 3);
+    const pc = picked[(r() * picked.length) | 0] || tint;
+    col.set(pc.map((v, j) => v * 0.7 + tint[j] * 0.3), k * 3);
+  }
+  return { pos, col };
+}
+
 // Spread M particles over a shape: fuzzy spheres for atoms, thin lines for bonds.
 function sampleShape(name, M, seed) {
+  if (IMAGE_SHAPES[name]) return sampleImageShape(IMAGE_SHAPES[name], M, seed);
   const r = rng(seed);
   const pos = new Float32Array(M * 3);
   const col = new Float32Array(M * 3);
@@ -175,8 +224,13 @@ export class ParticleMolecule {
    * @param {HTMLCanvasElement} canvas
    * @param {string[]} shapeNames  e.g. ['cloud', 'vanillin', 'dna']; 'cloud' is a loose particle field
    */
-  constructor(canvas, shapeNames, { count } = {}) {
+  constructor(canvas, shapeNames, { count, flat = [] } = {}) {
     this.canvas = canvas;
+    // Stage numbers of flat shapes (a word, a logo): they swing to face the front as they form, then keep turning.
+    this.flat = flat;
+    this.spinV = 0.18;
+    this.hold = 0;
+    this.released = false; // set by the page: the reader is scrolling on, so stop holding the front and turn
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const M = count || (window.innerWidth < 700 ? 3500 : 7000);
 
@@ -271,6 +325,9 @@ export class ParticleMolecule {
     this.tick = this.tick.bind(this);
     requestAnimationFrame(this.tick);
   }
+
+  /** Stop drawing (e.g. while the canvas is off screen). */
+  setPaused(p) { this.paused = p; }
 
   setStage(s) {
     if (this.dead) return;
@@ -377,13 +434,27 @@ export class ParticleMolecule {
     this.uniforms.uDisperse.value = this.disperse.cur;
 
     // Rotation: slow spin plus a little parallax from the pointer
-    if (!this.reduced) this.spin += dt * 0.18;
+    // A flat shape (a word, a logo) first turns to face the front, so it can be read, and after a couple of
+    // seconds starts to turn slowly like everything else.
+    let near = 0;
+    for (const i of this.flat) near = Math.max(near, 1 - Math.min(1, Math.abs(this.stage - i) / 0.6));
+    const sm = near * near * (3 - 2 * near);
+    this.hold = near > 0.98 ? this.hold + dt : 0;
+    const settle = this.hold > 1.2 || this.released ? 0 : sm;
+    if (!this.reduced) {
+      this.spinV += (0.18 * (1 - settle) - this.spinV) * k(0.05);
+      const front = Math.round(this.spin / (Math.PI * 2)) * Math.PI * 2;
+      this.spin += this.spinV * dt + (front - this.spin) * k(0.08) * settle;
+    }
     this.pointer.x += (this.pointer.tx - this.pointer.x) * k(0.05);
     this.pointer.y += (this.pointer.ty - this.pointer.y) * k(0.05);
-    this.points.rotation.set(-0.15 + this.pointer.y * 0.25, this.spin + this.pointer.x * 0.4, 0);
+    const live = 1 - 0.85 * sm;
+    this.points.rotation.set(-0.15 * (1 - sm) + this.pointer.y * 0.25 * live, this.spin + this.pointer.x * 0.4 * live, 0);
 
     this.uniforms.uTime.value += dt;
     for (const w of this.extras || []) w.update(dt, k);
+    // Skip drawing while the scene is switched off or invisible (saves work on the long page).
+    if (this.paused || (L.cur.opacity < 0.004 && !(this.extras || []).length)) return;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -475,7 +546,11 @@ class ParticleDrawing {
   constructor(host, draw, {
     count = window.innerWidth < 700 ? 1600 : 3200, colors = ['#830051', '#f0ab00'], aspect = 5, opacity = 0.7,
     points = null, manual = false, parent = null, pointSize = 0.009, scatter = 1,
+    imageColors = false, ownOpacity = false, spin = false, thick = 0.01,
   } = {}) {
+    this.ownOpacity = ownOpacity;
+    this.spin = spin; // turn slowly around the vertical axis, like the molecules
+    this.phase = 0.9;
     this.host = host;
     this.manual = manual;
     this.pointSize = pointSize;
@@ -508,10 +583,14 @@ class ParticleDrawing {
       while (placed < count && tries < count * 400) {
         tries++;
         const x = (r() * W) | 0, y = (r() * H) | 0;
-        if (px[(y * W + x) * 4 + 3] < 128) continue;
-        pos.set([x / W - 0.5, (0.5 - y / H) / aspect, (r() - 0.5) * 0.01], placed * 3);
+        const o = (y * W + x) * 4;
+        if (px[o + 3] < 128) continue;
+        // an image keeps its own colours; its white background and white fills are left empty
+        if (imageColors && px[o] > 238 && px[o + 1] > 238 && px[o + 2] > 238) continue;
+        pos.set([x / W - 0.5, (0.5 - y / H) / aspect, (r() - 0.5) * thick], placed * 3);
         const f = x / W;
-        col.set([0, 1, 2].map((i) => (ca[i] + (cb[i] - ca[i]) * f) / 255), placed * 3);
+        if (imageColors) col.set([px[o] / 255, px[o + 1] / 255, px[o + 2] / 255], placed * 3);
+        else col.set([0, 1, 2].map((i) => (ca[i] + (cb[i] - ca[i]) * f) / 255), placed * 3);
         placed++;
       }
     }
@@ -558,7 +637,7 @@ class ParticleDrawing {
     this.uniforms.uForm.value = this.form.cur;
     this.points.visible = this.form.cur > 0.002;
     this.uniforms.uWorld.value = this.pointSize;
-    this.uniforms.uOpacity.value = this.baseOpacity * (h.sceneOpacity ?? 1);
+    this.uniforms.uOpacity.value = this.baseOpacity * (this.ownOpacity ? 1 : (h.sceneOpacity ?? 1));
     if (this.manual) return;
 
     // Keep the whole drawing inside the visible window: below the nav bar, away from every edge,
@@ -582,7 +661,8 @@ class ParticleDrawing {
     // Gentle float: slow, small bob and sway.
     const bob = h.reduced ? 0 : Math.sin(this.time * 0.4) * bobAmp;
     this.points.position.set(cx, cy + bob, 0);
-    this.points.rotation.set(h.reduced ? 0 : Math.sin(this.time * 0.3) * 0.03, h.reduced ? 0 : Math.sin(this.time * 0.23) * 0.06, 0);
+    if (this.spin && !h.reduced) this.points.rotation.set(-0.12, this.phase + this.time * 0.18, 0);
+    else this.points.rotation.set(h.reduced ? 0 : Math.sin(this.time * 0.3) * 0.03, h.reduced ? 0 : Math.sin(this.time * 0.23) * 0.06, 0);
   }
 }
 
@@ -629,8 +709,10 @@ function brightPoint(colors) {
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 class ParticleCritter {
-  constructor(host, { mouseColors = ['#5e4a56', '#9c8792'], pointColors = ['#e8577e', '#fff4f7'] } = {}) {
+  constructor(host, { mouseColors = ['#5e4a56', '#9c8792'], pointColors = ['#e8577e', '#fff4f7'], roam = false } = {}) {
     this.host = host;
+    this.roam = roam;
+    this.ax = 0.8; this.ay = 0.7;
     this.time = 0;
     this.started = false;
     this.mouseGroup = new THREE.Group();
@@ -649,6 +731,9 @@ class ParticleCritter {
 
   show(on) { this.mouse.show(on); this.point.show(on); }
 
+  /** Confine the roaming to a rectangle given in CSS pixels ({left, top, right, bottom}); null = whole window. */
+  setArea(rect) { this.area = rect; }
+
   /**
    * One step of the chase, in units of the molecule radius R, relative to the scene centre.
    * Both the point and the mouse move only forward and steer by smoothly changing their turn rate.
@@ -660,7 +745,7 @@ class ParticleCritter {
 
     // --- the point ---
     let want = 0.55 * Math.sin(tm * 0.37 + 0.4) + 0.35 * Math.sin(tm * 0.83 + 2.2); // gentle wander
-    const e = Math.hypot(P.x / 0.8, P.y / 0.7); // 1 = edge of its area
+    const e = Math.hypot(P.x / this.ax, P.y / this.ay); // 1 = edge of its area
     if (e > 0.55) want += wrapAngle(Math.atan2(-P.y, -P.x) - P.h) * 2.4 * Math.min(1, (e - 0.55) / 0.35);
     const dx = P.x - M.x, dy = P.y - M.y, d = Math.hypot(dx, dy);
     const flee = Math.max(0, 1 - d / 0.32);
@@ -696,14 +781,35 @@ class ParticleCritter {
     if (!this.mouse.points.visible) { this.started = false; return; }
     // Scale of the scene: the molecule radius, but on narrow portrait screens (phones) use the screen
     // width instead, so the mouse stays a readable size and has room to run.
-    const portrait = h.visW / h.visH < 0.8;
-    const R = portrait ? Math.max(h.group.scale.x, h.visW * 0.36) : h.group.scale.x;
-    const c = h.group.position;
+    // In roam mode the mouse runs over the whole window (centred on the screen), not around the molecule.
+    let R, c, size;
+    if (this.roam && this.area) {
+      // world units per CSS pixel; the area's centre and half-height set the scale of the chase
+      const cw = h.canvas.clientWidth || 1, ch = h.canvas.clientHeight || 1;
+      const a = this.area, aw = a.right - a.left, ah = a.bottom - a.top;
+      R = (ah / ch) * h.visH / 2;
+      c = { x: (((a.left + a.right) / 2) / cw - 0.5) * h.visW, y: (0.5 - ((a.top + a.bottom) / 2) / ch) * h.visH };
+      size = Math.min(h.visH * 0.1, (aw / cw) * h.visW * 0.28);
+      this.ax = 0.8 * aw / ah;
+      this.ay = 0.8;
+    } else if (this.roam) {
+      R = h.visH / 2;
+      c = { x: 0, y: 0 };
+      size = Math.min(h.visH * 0.1, h.visW * 0.2);
+      this.ax = 0.86 * h.visW / h.visH;
+      this.ay = 0.8;
+    } else {
+      const portrait = h.visW / h.visH < 0.8;
+      R = portrait ? Math.max(h.group.scale.x, h.visW * 0.36) : h.group.scale.x;
+      c = h.group.position;
+      size = R * 0.42;
+      this.ax = 0.8; this.ay = 0.7;
+    }
 
     if (!this.started) {
       // Start the point heading across its area, with the mouse a little behind it, facing it.
       const a = Math.random() * Math.PI * 2;
-      this.pt = { x: Math.cos(a) * 0.3, y: Math.sin(a) * 0.25, h: a + Math.PI * 0.6, turn: 0, speed: 0.36 };
+      this.pt = { x: Math.cos(a) * 0.3 * this.ax / 0.8, y: Math.sin(a) * 0.25, h: a + Math.PI * 0.6, turn: 0, speed: 0.36 };
       this.ms = {
         x: this.pt.x - Math.cos(this.pt.h) * 0.45, y: this.pt.y - Math.sin(this.pt.h) * 0.45,
         h: this.pt.h, turn: 0, speed: 0.36,
@@ -718,7 +824,7 @@ class ParticleCritter {
     }
 
     const P = this.pt, M = this.ms;
-    const mw = R * 0.42;
+    const mw = size;
     // Lean slightly into turns, plus a faint gait wobble that grows with speed.
     const gait = h.reduced ? 0 : Math.sin(this.time * 10) * 0.035 * Math.min(1, M.speed / 0.6);
     const lean = -M.turn * 0.06;
@@ -727,7 +833,7 @@ class ParticleCritter {
     this.mouseGroup.rotation.set(0, 0, M.h + lean + gait);
 
     // The point glows softly.
-    const pr = R * 0.045 * (1 + (h.reduced ? 0 : 0.12 * Math.sin(this.time * 2.4)));
+    const pr = (this.roam ? size * 0.1 : R * 0.045) * (1 + (h.reduced ? 0 : 0.12 * Math.sin(this.time * 2.4)));
     this.pointGroup.position.set(c.x + P.x * R, c.y + P.y * R, 0.25);
     this.pointGroup.scale.setScalar(pr);
   }

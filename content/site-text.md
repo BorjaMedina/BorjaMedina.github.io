@@ -9,7 +9,7 @@ Edit anything you like, then ask Claude to put your version on the site.
 - You can add, remove or reorder whole sections, paragraphs, tags or papers.
 - Leave notes for Claude in square brackets, e.g. `[NOTE: move this paragraph to the home page]` or `[NOTE: add a diagram here]`.
 - Lines marked *(design)* are short labels that are part of the layout; you can still change them.
-- Each journey chapter has a molecule animation (vanillin, aspirin, DNA, adenovirus, mouse). Add a note if you want a different one; it means building a new 3D model.
+- Each project chapter has a molecule animation (vanillin, aspirin, DNA, adenovirus, mouse). Add a note if you want a different one; it means building a new 3D model.
 
 This file is not published on the website (it is excluded in `_config.yml`).
 
@@ -18,7 +18,7 @@ This file is not published on the website (it is excluded in `_config.yml`).
 ## Navigation (both pages)
 
 - Site name: Borja Medina
-- Menu: Home · Journey · Publications · Contact
+- Menu: Home · Projects · Publications · About me ·Contact
 
 ---
 
@@ -28,14 +28,14 @@ This file is not published on the website (it is excluded in `_config.yml`).
 
 - Label *(design)*: Chemistry × Machine learning
 - Title: Borja Medina de las Heras
-- Intro: PhD student at KTH Robotics, Perception and Learning. I work where molecules meet machine learning.
+- Intro: PhD student at KTH Robotics, Perception and Learning. (probably add an enter here, looks weird in the website versión because the I is alone) I work where molecules meet machine learning.
 - Button: Follow the molecules →
 
 ### About me
 
 - Label *(design)*: About me
-- Statement (lights up word by word as you scroll):
-  I'm a biochemist who learned to code, and now I bring chemistry to a robotics lab.
+- Statement (lights up word by word as you scroll, yes but do it a little bit earlier/faster, it lights up to late):
+  I'm a biochemist who learned to code. Now I bring chemistry to a robotics lab.
 
 Facts card:
 
@@ -61,9 +61,9 @@ Papers, newest first:
    - Authors and venue: Medina, B. et al. · npj Drug Discovery, Nature Portfolio
    - Link: https://doi.org/10.1038/s44386-026-00056-3
 
-### Journey card
+### Projects card
 
-- Label *(design)*: Research journey
+- Label *(design)*: Research projects
 - Text: From the chemistry of today back to the proteins where it started.
 - Button: Follow the molecules →
 
@@ -71,19 +71,22 @@ Papers, newest first:
 
 - Name: Borja Medina de las Heras
 - Line: PhD student · KTH Royal Institute of Technology
-- © 2026
+- (remove the certified)
 - Contact: bmdlh@kth.se
 - Elsewhere: LinkedIn (https://www.linkedin.com/in/borjamedina) · GitHub (https://github.com/BorjaMedina)
 
 ---
 
-## Journey page
+## Projects page
+
+
+(i think i want to rethink about this structure. I want it to be way more part of the screen and make it more important while the moelcule/animations appears when you scroll down, but when we have the main text is just rotatint in the background, you can see it part of it in the left but not all of it?)
 
 ### Opening
 
-- Label *(design)*: Research journey
-- Title: Follow the molecules back
-- Text: Each stage of my research has been about a different kind of molecule. Starting today, scroll back in time and watch each one break apart and become the one before it.
+- Label *(design)*: Research projects
+- Title: Follow the molecules back to the start
+- Text: Starting today, scroll back in time and watch my projects.
 
 ### Timeline (small labels on the left, desktop only)
 
@@ -102,8 +105,6 @@ Papers, newest first:
 
   I am a **PhD student** in the Division of Robotics, Perception and Learning (RPL), working in the **D2Smell** project with Danica Kragic Jensfelt.
 
-  I am the chemistry expert in the team.
-
 - Tags: D2Smell · KTH RPL · odorants
 
 ### Chapter 2: AstraZeneca
@@ -114,9 +115,12 @@ Papers, newest first:
 - Card heading: AstraZeneca · Molecular AI · Gothenburg
 - Card text:
 
-  Two years in AstraZeneca's Molecular AI team, supervised by Jon Paul Janet: first as an **Associate Scientist**, then for my **master thesis**.
+  Two years in AstraZeneca's Molecular AI team (supervised by Jon Paul Janet). 
 
-  I started by studying how **chemical language models** (transformers and RNNs that read and write molecules as text) scale, building large-scale training and benchmarking pipelines for molecular foundation models. For my thesis I then developed **uncertainty-aware reinforcement learning** to steer those models towards useful molecules, working with medicinal chemists on drug discovery projects.
+  I want to divide this card into two main projects. I think I want to have them togethter side by side. First one should be the diveristy beats size scaling paper, and the ther the uncertainty aware rl for clm. put the title of the papers
+  Inside each of these i want to make an animation of the main conclusions, we Will design this later
+
+ 
 
 - Paper links in the card:
   - arXiv 2026 · submitted to Chemical Science: Uncertainty-aware reinforcement learning for chemical language models
@@ -129,10 +133,14 @@ Papers, newest first:
 - Title: From structures to sequences
 - Card heading: Lund University · Master in Bioinformatics
 - Card text:
+  
+  (Again divide this in two)
+  1. Molecular Neuromodulation group at WNC, with Tomas Björklund
+ 
+  I analysed short- and long-read sequencing data from **barcoded AAV libraries** used in work on neuromodulation in Parkinson's disease.
 
-  In the Molecular Neuromodulation group at WNC, with Tomas Björklund, I analysed short- and long-read sequencing data from **barcoded AAV libraries** used in work on neuromodulation in Parkinson's disease.
-
-  I also led modelling, data science and AI for Lund's iGEM 2024 team, **Methane RemOOver**, and went on to become an iGEM Europe Ambassador.
+  2. Modelling, data science and AI lead for Lund's iGEM 2024 team, **Methane RemOOver**.
+ (probably add a Little bit of our Project, including our logo, and everything, results that we can take from igem website and we can also add some animations of getting the gold medal abnd everything)
 
 - Tags: bioinformatics · sequencing · AAV barcoding · iGEM
 
@@ -143,7 +151,8 @@ Papers, newest first:
 - Card heading: Centro Nacional de Biotecnología (CNB) · Bachelor thesis
 - Card text:
 
-  I studied **Biochemistry** at Universidad Autónoma de Madrid. For my bachelor thesis at the CNB, I worked on the **structural characterisation of the core proteins of human adenovirus type 5 (Ad5)**, supervised by Carmen San Martín Pastrana and Ester Ortega Portero.
+  **Structural characterisation of the core proteins of human adenovirus type 5 (Ad5)**, supervised by Carmen San Martín Pastrana and Ester Ortega Portero.
+we can also think about adding an animation of the studied oproteins here, i can look at them at the pdb databank or gwet the alphafold structures
 
 - Tags: structural biology · adenovirus · proteins
 
@@ -156,6 +165,7 @@ Papers, newest first:
 - Card text:
 
   My first lab: an internship with **Sara Cogliati**, studying the **molecular mechanisms of sex differences in metabolism, physiology and disease**.
+I can also give you some photos of this time, that you can recreate in the same style maybe
 
 - Tags: metabolism · physiology · wet lab
 
@@ -166,7 +176,7 @@ Papers, newest first:
 
 ---
 
-## Not on the site yet (from your CV, in case you want to add any of it)
+## Not on the site yet (from your CV, in case you want to add any of it) i Will think about adding this later on at the about me
 
 - Synapse – Life Science Connect, core team member (Lund, 2024 – present)
 - BYG Professional Accelerator: design and development of a Spanish tax declaration app for young people (Madrid, 2023)

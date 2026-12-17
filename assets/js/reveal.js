@@ -37,8 +37,8 @@ export function initScrub(el) {
   const update = () => {
     const r = el.getBoundingClientRect();
     const vh = window.innerHeight;
-    // 0 when the block's top is at 85% of the screen, 1 when its bottom reaches 45%.
-    const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (r.height + vh * 0.4)));
+    // 0 when the block's top is at 100% of the screen, 1 when its bottom reaches 60%: lights up early and quickly.
+    const p = Math.max(0, Math.min(1, (vh - r.top) / (r.height + vh * 0.4)));
     const lit = p * spans.length;
     spans.forEach((s, i) => (s.style.opacity = String(0.14 + 0.86 * Math.max(0, Math.min(1, lit - i)))));
   };

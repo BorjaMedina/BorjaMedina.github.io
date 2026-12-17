@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · Borja Medina</title>
+  <meta name="description" content="From the chemistry of today back to proteins: my research projects told through molecules.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="projects-page">
+  <div class="backdrop" aria-hidden="true">
+    <div class="tint"></div>
+    <canvas id="mol"></canvas>
+  </div>
+  <!-- A second, transparent canvas above the text, only for the roaming mouse. -->
+  <canvas id="top" class="overlay" aria-hidden="true"></canvas>
+
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="../">Borja Medina</a>
+      <ul>
+        <li><a href="../">Home</a></li>
+        <li><a href="./" aria-current="page">Projects</a></li>
+        <li class="opt"><a href="../#publications">Publications</a></li>
+        <li><a href="../#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <ol class="rail" id="rail" aria-hidden="true">
+    <li><span>2026 · KTH</span></li>
+    <li><span>2024 · AstraZeneca</span></li>
+    <li><span>2023 · Lund</span></li>
+    <li><span>2022 · Wet lab</span></li>
+  </ol>
+
+  <main>
+    <header class="wrap j-intro">
+      <div class="label" data-reveal data-fade-bg>Research projects</div>
+      <h1 class="display" data-split data-fade-bg style="max-width:14ch">Follow the molecules back to the start</h1>
+      <p class="lead" data-reveal data-fade-bg style="--d:300ms">
+        Starting today, scroll back in time and watch my projects.
+      </p>
+    </header>
+
+    <!-- Phase 1 · KTH -->
+    <section class="phase" data-tint="var(--blush)">
+      <div class="wrap phase-head">
+        <div class="years" data-reveal>2026 — now</div>
+        <h2 class="h1" data-split>Chemistry in a robotics lab</h2>
+      </div>
+      <div class="wrap phase-body">
+        <div class="panel" data-reveal>
+          <div class="where">KTH Royal Institute of Technology · Stockholm</div>
+          <p>
+            I am a <strong>PhD student</strong> in the Division of Robotics, Perception and Learning (RPL), working in the
+            <strong>D2Smell</strong> project with Danica Kragic Jensfelt.
+          </p>
+          <ul class="tags"><li>D2Smell</li><li>KTH RPL</li><li>odorants</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 2 · AstraZeneca (associate scientist + master thesis) -->
+    <section class="phase" data-tint="var(--peach)" data-az>
+      <div class="wrap phase-head">
+        <div class="years" data-reveal>2024 — 2026</div>
+        <h2 class="h1" data-split>AI that designs molecules</h2>
+      </div>
+      <div class="wrap phase-body">
+        <div class="panel wide" data-reveal>
+          <div class="where">AstraZeneca · Molecular AI · Gothenburg</div>
+          <p>Two years in AstraZeneca's Molecular AI team (supervised by Jon Paul Janet).</p>
+          <div class="duo">
+            <a class="sub" href="https://doi.org/10.1038/s44386-026-00056-3">
+              <span class="label">npj Drug Discovery 2026 ↗</span>
+              <span class="t">Diversity Beats Size Scaling for Chemical Language Models</span>
+              <svg data-diagram="scaling" aria-label="Scaling up flattens out, while diversifying the data keeps increasing the number of hits"></svg>
+              <span class="cap">Past a point, a bigger model or more data stops helping. Diversifying the training data keeps adding hits.</span>
+            </a>
+            <a class="sub" href="https://arxiv.org/abs/2606.24990">
+              <span class="label">arXiv 2026 · submitted to Chemical Science ↗</span>
+              <span class="t">Uncertainty-aware reinforcement learning for chemical language models</span>
+              <svg data-diagram="uncertainty" aria-label="Standard reinforcement learning drifts into unknown chemistry; the uncertainty-aware agent stays in known chemistry and finds more true hits"></svg>
+              <span class="cap">Staying where predictions can be trusted: the true hit rate goes from 0.5 to 0.75.</span>
+            </a>
+          </div>
+          <ul class="tags"><li>chemical language models</li><li>reinforcement learning</li><li>scaling laws</li><li>drug discovery</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 4 · Lund -->
+    <section class="phase" data-tint="var(--mint)" data-igem>
+      <div class="wrap phase-head">
+        <div class="years" data-reveal>2023 — 2024</div>
+        <h2 class="h1" data-split>From structures to sequences</h2>
+      </div>
+      <div class="wrap phase-body">
+        <div class="panel wide" data-reveal>
+          <div class="where">Lund University · Master in Bioinformatics</div>
+          <div class="duo">
+            <div class="sub">
+              <span class="label">Molecular Neuromodulation group, WNC</span>
+              <span class="t">with Tomas Björklund</span>
+              <p>
+                I analysed short- and long-read sequencing data from <strong>barcoded AAV libraries</strong> (BRAVE) used in work on
+                neuromodulation in Parkinson's disease. Long PacBio reads link each capsid peptide to its barcode, and I built the
+                pipeline that turns them into a look-up table of barcode counts for every sample.
+              </p>
+              <svg data-diagram="barcodes" aria-label="From seven million long reads to 1.5 million peptide-barcode pairs, then barcode counts per sample as rank-frequency curves"></svg>
+              <span class="cap">From millions of reads to a look-up table, then the barcode counts of each sample compared.</span>
+            </div>
+            <a class="sub igem" href="https://2024.igem.wiki/lund/">
+              <div class="igem-head">
+                <img src="../assets/img/methane-remoover-logo.png" alt="Methane RemOOver logo: a cow's head" width="72" height="79">
+                <div>
+                  <span class="label">iGEM 2024 · team wiki ↗</span>
+                  <span class="t">Methane RemOOver</span>
+                </div>
+              </div>
+              <p>Modelling, data science and AI lead for Lund's iGEM 2024 team.</p>
+              <p>Cattle release huge amounts of methane. The team engineered <em>Cupriavidus necator</em> to make bromoform, a known inhibitor of the microbes that produce methane in the cow's rumen, aiming to cut emissions without regular feed additives.</p>
+              <div class="results">
+                <span class="medalbox" data-play><img src="../assets/img/igem-gold-medal.svg" alt="iGEM gold medal" width="92" height="92"></span>
+                <div>
+                  <strong>Gold medal</strong>
+                  <span>iGEM Jamboree 2024</span>
+                  <span class="nom">Nominated: Best Climate Crisis Project</span>
+                </div>
+              </div>
+            </a>
+          </div>
+          <ul class="tags"><li>bioinformatics</li><li>sequencing</li><li>AAV barcoding</li><li>iGEM</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 4 · Wet lab experience in Madrid: CNB bachelor thesis + CBMSO internship -->
+    <section class="phase" data-tint="var(--butter)" data-critter data-virus>
+      <div class="wrap phase-head">
+        <div class="years" data-reveal>2022 — 2023 · Madrid</div>
+        <h2 class="h1" data-split>WetLab experience</h2>
+      </div>
+      <div class="wrap phase-body">
+        <div class="panel wide" data-reveal>
+          <div class="where">Universidad Autónoma de Madrid · Biochemistry</div>
+          <div class="duo">
+            <div class="sub">
+              <span class="label">CNB · Bachelor thesis</span>
+              <span class="t">Centro Nacional de Biotecnología</span>
+              <p>
+                <strong>Structural characterisation of the core proteins of human adenovirus type 5 (Ad5)</strong>, supervised
+                by Carmen San Martín Pastrana and Ester Ortega Portero.
+              </p>
+              <p>
+                I worked on expressing and purifying two core proteins, <strong>protein V</strong> and <strong>IVa2</strong>, in
+                bacteria, and on the first crystallisation trials, aiming at their structures by X-ray crystallography. A truncated
+                form of protein V turned out to be much easier to purify than the full-length protein.
+              </p>
+              <canvas id="proteins" class="mini" aria-label="Rotating C-alpha traces of adenovirus proteins V and IVa2, made of particles"></canvas>
+              <span class="cap" id="protcap">Protein V · full length</span>
+            </div>
+            <div class="sub" id="cbmso">
+              <span class="label">CBMSO · Internship</span>
+              <span class="t">Centro de Biología Molecular Severo Ochoa</span>
+              <p>
+                Summer 2022 in the lab of <strong>Sara Cogliati</strong>, studying the
+                <strong>molecular mechanisms of sex differences in metabolism, physiology and disease</strong>, with a focus on mitochondria.
+              </p>
+              <p>
+                I kept mouse fibroblast and HEK293 cell lines, ran Western blots and qPCR, and worked on stable cell lines
+                overexpressing the estrogen or the androgen receptor.
+              </p>
+              <svg data-diagram="bench" aria-label="A Western blot with bands appearing lane by lane, and qPCR amplification curves crossing a threshold"></svg>
+              <span class="cap">Two everyday readouts: protein on a Western blot, gene expression by qPCR.</span>
+            </div>
+          </div>
+          <ul class="tags"><li>protein purification</li><li>X-ray crystallography</li><li>adenovirus</li><li>cell culture</li><li>Western blot</li><li>qPCR</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap j-end" id="end">
+      <h2 class="h1" data-split>And that's where it began.</h2>
+      <div data-reveal style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a class="btn" href="../#publications">Publications <span class="arr">→</span></a>
+        <a class="btn ghost" href="../#contact">Get in touch</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ParticleMolecule, registerImageShape, textDrawing } from '../assets/js/particles.js';
+    import { pickMolecule } from '../assets/js/molecules.js';
+    import { registerProteins } from '../assets/js/proteins.js';
+    import { initReveals, clamp01 } from '../assets/js/reveal.js';
+    import { initDiagrams } from '../assets/js/diagrams.js';
+
+    initReveals();
+    initDiagrams();
+
+    // One set of particles tells the whole story. It opens as a molecule picked at random from a list of SMILES,
+    // then morphs into the AstraZeneca name, the Methane RemOOver logo and an adenovirus as you pass each
+    // chapter, always faint behind the text. Words and logos turn to face the front as they form.
+    const logo = new Image();
+    logo.src = '../assets/img/methane-remoover-logo.png';
+    const azLogo = new Image();
+    azLogo.src = '../assets/img/astrazeneca-symbol.png';
+    await Promise.all([document.fonts.ready, logo.decode().catch(() => {}), azLogo.decode().catch(() => {})]);
+    registerImageShape('azname', { draw: (ctx, W, H) => ctx.drawImage(azLogo, 0, 0, W, H), aspect: azLogo.naturalWidth / azLogo.naturalHeight, imageColors: true, thick: 0.12 });
+    registerImageShape('igemlogo', { draw: (ctx, W, H) => ctx.drawImage(logo, 0, 0, W, H), aspect: 1840 / 2016, imageColors: true, thick: 0.1 });
+    // stages: 1 molecule, 2 AstraZeneca, 3 iGEM logo, 4 adenovirus
+    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', pickMolecule(), 'azname', 'igemlogo', 'adenovirus'], { flat: [2, 3] });
+    mol.setStage(1);
+
+    // AlphaFold models of the two core proteins, in the CNB box: protein V, its truncated construct, then IVa2.
+    // The small canvas has its own renderer and only draws (and cycles) while it is on screen.
+    registerProteins();
+    const protCanvas = document.getElementById('proteins');
+    const protCap = document.getElementById('protcap');
+    const protLabels = [
+      '', 'Protein V · full length (AlphaFold, P24938)',
+      'Protein V · truncated, residues 1–262 (easier to purify)',
+      'Protein IVa2 (AlphaFold, P03271)',
+    ];
+    const prot = new ParticleMolecule(protCanvas, ['cloud', 'protV', 'protVtrunc', 'protIVa2'], { count: 3500 });
+    prot.setLayout({ scale: 1.0, x: 0, y: 0, opacity: 1 }, true);
+    prot.setStage(1);
+    prot.setPaused(true);
+    let protStep = 1, protDir = 1, protTimer = null;
+    const protShow = (n) => { prot.setStage(n); protCap.textContent = protLabels[n]; };
+    new IntersectionObserver((es) => es.forEach((e) => {
+      prot.setPaused(!e.isIntersecting);
+      clearInterval(protTimer);
+      if (e.isIntersecting) {
+        protShow(protStep);
+        protTimer = setInterval(() => {
+          if (protStep + protDir > 3 || protStep + protDir < 1) protDir = -protDir;
+          protStep += protDir;
+          protShow(protStep);
+        }, 5000);
+      }
+    })).observe(protCanvas);
+
+    const phases = [...document.querySelectorAll('.phase')];
+    const azIndex = phases.findIndex((p) => p.hasAttribute('data-az'));
+    const igemIndex = phases.findIndex((p) => p.hasAttribute('data-igem'));
+    const critterIndex = phases.findIndex((p) => p.hasAttribute('data-critter'));
+    const virusIndex = phases.findIndex((p) => p.hasAttribute('data-virus'));
+
+    // A particle mouse chasing a rolling ball. It lives on its own canvas above the text and roams the whole
+    // window, even over the cards.
+    const topHost = new ParticleMolecule(document.getElementById('top'), ['cloud'], { count: 8 });
+    topHost.setLayout({ opacity: 1 }, true);
+    topHost.setMoleculeDim(0);
+    const critter = topHost.addCritter({ roam: true });
+
+    const cbmso = document.getElementById('cbmso');
+    const end = document.getElementById('end');
+    const rail = document.getElementById('rail');
+    const railItems = [...rail.children];
+    const nav = document.getElementById('nav');
+    const root = document.documentElement;
+    let current = -2;
+    const fadeEls = [...document.querySelectorAll('.j-intro [data-fade-bg]')];
+    let first = true;
+    let markStage = 0, markScroll = 0;
+
+    function onScroll() {
+      const vh = window.innerHeight;
+      const mobile = window.innerWidth < 900;
+      nav.classList.toggle('scrolled', window.scrollY > 10);
+
+      const tops = phases.map((p) => p.getBoundingClientRect().top);
+      let idx = -1;
+      tops.forEach((t, i) => { if (t <= vh * 0.5) idx = i; });
+
+      // The opening molecule sits beside the title (above it on phones) and fades out and loosens as you scroll on.
+      // Then, chapter by chapter, the same particles become a faint mark behind the right side of the text:
+      // the AstraZeneca symbol (stage 2), the iGEM logo (3), an adenovirus (4); they leave at the end.
+      const p = clamp01(window.scrollY / vh);
+      const gone = clamp01((window.scrollY - vh * 0.25) / (vh * 0.6));
+      const cover = mobile ? mol.coverage(fadeEls) * clamp01(window.scrollY / (vh * 0.15)) : 0;
+      const endFade = clamp01((vh - end.getBoundingClientRect().top) / (vh * 0.8));
+      const markOf = { [azIndex]: [2, 0.2], [igemIndex]: [3, 0.28], [virusIndex]: [4, 0.18] }[idx];
+      // A word or logo faces the front as it forms; as soon as you scroll on from there it starts to turn.
+      if (markOf && markOf[0] !== markStage) { markStage = markOf[0]; markScroll = window.scrollY; }
+      if (!markOf) markStage = 0;
+      mol.released = !!markOf && Math.abs(window.scrollY - markScroll) > 70;
+      if (markOf) {
+        const ramp = clamp01((vh * 0.9 - tops[idx]) / (vh * 0.7));
+        mol.setStage(markOf[0]);
+        mol.setLayout({
+          scale: mobile ? 1.1 : 1.15, x: mobile ? 0 : 0.64, y: mobile ? 0.1 : 0.02,
+          opacity: markOf[1] * (mobile ? 0.65 : 1) * ramp * (1 - endFade),
+        }, first);
+        mol.setDisperse(markOf[0] === 4 ? 0.04 : 0); // words and logos stay crisp
+      } else {
+        mol.setStage(1);
+        mol.setLayout({
+          scale: mobile ? 0.75 : 0.9, x: mobile ? 0 : 0.4, y: mobile ? 0.34 : 0.1,
+          opacity: (1 - gone) * (1 - 0.85 * cover),
+        }, first);
+        mol.setDisperse(0.5 * p);
+      }
+      first = false;
+
+      const endP = clamp01((vh - end.getBoundingClientRect().top) / vh);
+      // The mouse only runs around inside the CBMSO box.
+      const cb = cbmso.getBoundingClientRect();
+      critter.setArea({ left: cb.left, top: cb.top, right: cb.right, bottom: cb.bottom });
+      critter.show(cb.top < vh * 0.85 && cb.bottom > vh * 0.15 && endP < 0.5);
+
+      if (idx !== current) {
+        current = idx;
+        const tint = idx >= 0 ? phases[idx].dataset.tint : 'var(--blush)';
+        root.style.setProperty('--tint', getComputedStyle(root).getPropertyValue(tint.slice(4, -1)).trim());
+        rail.classList.toggle('show', idx >= 0);
+        railItems.forEach((li, i) => li.classList.toggle('on', i === idx));
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  </script>
+</body>
+</html>

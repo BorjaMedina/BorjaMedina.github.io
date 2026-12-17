@@ -21,7 +21,7 @@
       <a class="brand" href="./">Borja Medina</a>
       <ul>
         <li><a href="./" aria-current="page">Home</a></li>
-        <li><a href="journey/">Journey</a></li>
+        <li><a href="projects/">Projects</a></li>
         <li class="opt"><a href="#publications">Publications</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
@@ -34,10 +34,10 @@
       <h1 class="display" data-split data-fade-bg>Borja Medina de las Heras</h1>
       <div class="sub" data-fade-bg>
         <p class="lead" data-reveal style="--d:300ms">
-          PhD student at KTH Robotics, Perception and Learning. I work where molecules meet machine learning.
+          PhD student at KTH Robotics, Perception and Learning.<br>I work where molecules meet machine learning.
         </p>
         <div class="actions" data-reveal style="--d:450ms">
-          <a class="btn" href="journey/">Follow the molecules <span class="arr">→</span></a>
+          <a class="btn" href="projects/">Follow the molecules <span class="arr">→</span></a>
         </div>
       </div>
       <div class="scroll-cue" aria-hidden="true"></div>
@@ -46,7 +46,7 @@
     <section class="wrap statement" id="about">
       <div class="label" data-reveal>About me</div>
       <p class="scrub" id="scrub" style="margin-top:28px">
-        I'm a biochemist who learned to code, and now I bring chemistry to a robotics lab.
+        I'm a biochemist who learned to code. Now I bring chemistry to a robotics lab.
       </p>
       <dl class="facts" data-reveal>
         <div><dt>Division</dt><dd>Robotics, Perception and Learning, KTH</dd></div>
@@ -86,9 +86,9 @@
 
     <section class="wrap">
       <div class="cta" data-reveal>
-        <div class="label">Research journey</div>
+        <div class="label">Research projects</div>
         <h2 class="h1">From the chemistry of today back to the proteins where it started.</h2>
-        <a class="btn" href="journey/">Follow the molecules <span class="arr">→</span></a>
+        <a class="btn" href="projects/">Follow the molecules <span class="arr">→</span></a>
       </div>
     </section>
   </main>
@@ -98,7 +98,6 @@
       <div>
         <div class="name">Borja Medina de las Heras</div>
         <p class="muted" style="margin-top:8px">PhD student · KTH Royal Institute of Technology</p>
-        <div class="small">© 2026</div>
       </div>
       <div>
         <div class="label">Contact</div>
@@ -116,14 +115,18 @@
 
   <script type="module">
     import { ParticleMolecule } from './assets/js/particles.js';
+    import { pickMolecule } from './assets/js/molecules.js';
     import { initReveals, initScrub, clamp01 } from './assets/js/reveal.js';
 
     initReveals();
     initScrub(document.getElementById('scrub'));
 
-    // Particles drift in from a loose cloud and assemble into vanillin.
-    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', 'vanillin']);
+    // Particles drift in from a loose cloud and assemble into a molecule picked at random from a list of SMILES.
+    // A second, different molecule waits for the publications section, where the same particles morph into it.
+    const heroMol = pickMolecule();
+    const mol = new ParticleMolecule(document.getElementById('mol'), ['cloud', heroMol, pickMolecule(null, heroMol)]);
     mol.setStage(1);
+    const pubs = document.getElementById('publications');
 
     const nav = document.getElementById('nav');
     let first = true;
@@ -135,6 +138,20 @@
       const mobile = window.innerWidth < 900;
       const p = clamp01(window.scrollY / vh); // 0 at top, 1 after one screen
       nav.classList.toggle('scrolled', window.scrollY > 10);
+      // Publications: a second molecule, faint and loose, turns behind the papers.
+      const pr = pubs.getBoundingClientRect();
+      if (pr.top < vh * 0.55 && pr.bottom > vh * 0.25) {
+        const ramp = clamp01((vh * 0.9 - pr.top) / (vh * 0.6)) * clamp01((pr.bottom - vh * 0.1) / (vh * 0.5));
+        mol.setStage(2);
+        mol.setLayout({
+          scale: mobile ? 0.85 : 1.0, x: mobile ? 0 : 0.5, y: mobile ? 0.1 : 0.02,
+          opacity: (mobile ? 0.14 : 0.22) * ramp,
+        }, first);
+        mol.setDisperse(0);
+        first = false;
+        return;
+      }
+      mol.setStage(1);
       // The molecule stays where it is; scrolling only fades it and loosens its particles.
       mol.setLayout({
         scale: mobile ? 0.75 : 0.9,
